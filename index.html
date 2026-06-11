@@ -29,12 +29,14 @@
                             magenta: '#d9117f',
                             cyan: '#00f3ff',
                             gold: '#ffb700',
+                            green: '#00ff66',
                         }
                     },
                     boxShadow: {
                         'neon-cyan': '0 0 20px rgba(0, 243, 255, 0.4), 0 0 40px rgba(0, 243, 255, 0.1)',
                         'neon-magenta': '0 0 20px rgba(217, 17, 127, 0.4), 0 0 40px rgba(217, 17, 127, 0.1)',
                         'neon-gold': '0 0 20px rgba(255, 183, 0, 0.4), 0 0 40px rgba(255, 183, 0, 0.1)',
+                        'neon-green': '0 0 20px rgba(0, 255, 102, 0.4), 0 0 40px rgba(0, 255, 102, 0.1)',
                     },
                     animation: {
                         'pulse-glow': 'pulseGlow 2s infinite alternate',
@@ -69,6 +71,9 @@
         }
         .text-glow-gold {
             text-shadow: 0 0 10px rgba(255, 183, 0, 0.6), 0 0 20px rgba(255, 183, 0, 0.2);
+        }
+        .text-glow-green {
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.6), 0 0 20px rgba(0, 255, 102, 0.2);
         }
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
@@ -135,67 +140,129 @@
             <p class="text-gray-400 text-sm max-w-lg mx-auto">Select a cosmic channel module to launch your gameplay session in a separate portal tab.</p>
         </div>
 
-        <!-- Multi-Game Dual Columns Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl mb-16">
+        <!-- Multi-Game Grid (Updated to 4 Columns) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-7xl mb-16">
             
             <!-- GAME 1: Void Jump -->
-            <div class="bg-void-deep/60 border border-void-cyan/30 rounded-3xl p-8 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-cyan/70 transition-all duration-300 group">
+            <div class="bg-void-deep/60 border border-void-cyan/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-cyan/70 transition-all duration-300 group">
                 <!-- Ambient glow behind card -->
                 <div class="absolute -top-24 -left-24 w-48 h-48 bg-void-cyan/15 rounded-full filter blur-2xl pointer-events-none"></div>
                 
-                <div class="flex flex-col items-center">
-                    <div class="animate-float mb-6">
-                        <span class="text-[10px] font-display font-bold tracking-widest text-void-cyan bg-void-cyan/10 border border-void-cyan/30 px-4 py-1.5 rounded-full uppercase">
+                <div class="flex flex-col items-center w-full">
+                    <div class="animate-float mb-5">
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-cyan bg-void-cyan/10 border border-void-cyan/30 px-3 py-1 rounded-full uppercase">
                             Platform Reflex
                         </span>
                     </div>
 
-                    <h2 class="font-display font-black text-3xl md:text-4xl tracking-tight mb-4 text-glow">
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow">
                         VOID <span class="text-void-cyan">JUMP</span>
                     </h2>
                     
-                    <p class="text-gray-400 text-sm mb-8 max-w-sm leading-relaxed">
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
                         Leap across unstable fluorescent nodes, escape the crushing vertical gravity waves, and set extreme high score vectors.
                     </p>
                 </div>
 
                 <!-- Launch Button CTA -->
-                <div class="relative group z-10 w-full max-w-xs">
+                <div class="relative group z-10 w-full mt-auto">
                     <div class="absolute -inset-1 bg-gradient-to-r from-void-cyan to-void-purple rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
-                    <a href="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" target="_blank" rel="noopener noreferrer" class="relative w-full py-4 bg-void-deep border border-void-cyan/40 hover:border-void-cyan text-white rounded-xl font-display font-bold text-sm tracking-widest flex items-center justify-center space-x-3 transition duration-300">
+                    <a href="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-cyan/40 hover:border-void-cyan text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
                         <span>PLAY VOID JUMP</span>
-                        <i class="fa-solid fa-square-arrow-up-right text-void-cyan text-sm group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                        <i class="fa-solid fa-square-arrow-up-right text-void-cyan text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
                     </a>
                 </div>
             </div>
 
             <!-- GAME 2: Math Dungeon -->
-            <div class="bg-void-deep/60 border border-void-gold/30 rounded-3xl p-8 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-gold/70 transition-all duration-300 group">
+            <div class="bg-void-deep/60 border border-void-gold/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-gold/70 transition-all duration-300 group">
                 <!-- Ambient glow behind card -->
                 <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-void-gold/15 rounded-full filter blur-2xl pointer-events-none"></div>
                 
-                <div class="flex flex-col items-center">
-                    <div class="animate-float mb-6" style="animation-delay: 2s;">
-                        <span class="text-[10px] font-display font-bold tracking-widest text-void-gold bg-void-gold/10 border border-void-gold/30 px-4 py-1.5 rounded-full uppercase">
-                            RPG adventure
+                <div class="flex flex-col items-center w-full">
+                    <div class="animate-float mb-5" style="animation-delay: 2.5s;">
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-gold bg-void-gold/10 border border-void-gold/30 px-3 py-1 rounded-full uppercase">
+                            RPG Adventure
                         </span>
                     </div>
 
-                    <h2 class="font-display font-black text-3xl md:text-4xl tracking-tight mb-4 text-glow-gold">
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-gold">
                         MATH <span class="text-void-gold">DUNGEON</span>
                     </h2>
                     
-                    <p class="text-gray-400 text-sm mb-8 max-w-sm leading-relaxed">
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
                         Conquer dangerous algebraic quests, resolve numeric locks, battle monsters, and navigate your way out of the math dungeon.
                     </p>
                 </div>
 
                 <!-- Launch Button CTA -->
-                <div class="relative group z-10 w-full max-w-xs">
+                <div class="relative group z-10 w-full mt-auto">
                     <div class="absolute -inset-1 bg-gradient-to-r from-void-gold to-void-magenta rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
-                    <a href="https://hijdinihihdihidhidh.github.io/mquest-/" target="_blank" rel="noopener noreferrer" class="relative w-full py-4 bg-void-deep border border-void-gold/40 hover:border-void-gold text-white rounded-xl font-display font-bold text-sm tracking-widest flex items-center justify-center space-x-3 transition duration-300">
-                        <span>PLAY MATH DUNGEON</span>
-                        <i class="fa-solid fa-square-arrow-up-right text-void-gold text-sm group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                    <a href="https://hijdinihihdihidhidh.github.io/mquest-/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-gold/40 hover:border-void-gold text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                        <span>PLAY DUNGEON</span>
+                        <i class="fa-solid fa-square-arrow-up-right text-void-gold text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- GAME 3: Math Blade -->
+            <div class="bg-void-deep/60 border border-void-magenta/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-magenta/70 transition-all duration-300 group">
+                <!-- Ambient glow behind card -->
+                <div class="absolute -top-24 -right-24 w-48 h-48 bg-void-magenta/15 rounded-full filter blur-2xl pointer-events-none"></div>
+                
+                <div class="flex flex-col items-center w-full">
+                    <div class="animate-float mb-5" style="animation-delay: 1.2s;">
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-magenta bg-void-magenta/10 border border-void-magenta/30 px-3 py-1 rounded-full uppercase">
+                            Slice Action
+                        </span>
+                    </div>
+
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-magenta">
+                        MATH <span class="text-void-magenta">BLADE</span>
+                    </h2>
+                    
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
+                        Slice through floating math problems, complete equations with speed-cuts, and sharpen your quick-thinking mental math reflexes.
+                    </p>
+                </div>
+
+                <!-- Launch Button CTA -->
+                <div class="relative group z-10 w-full mt-auto">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-void-magenta to-void-purple rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
+                    <a href="https://hijdinihihdihidhidh.github.io/mslice/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-magenta/40 hover:border-void-magenta text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                        <span>PLAY MATH BLADE</span>
+                        <i class="fa-solid fa-square-arrow-up-right text-void-magenta text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- GAME 4: Cyber Slime Lab -->
+            <div class="bg-void-deep/60 border border-void-green/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-green/70 transition-all duration-300 group">
+                <!-- Ambient glow behind card -->
+                <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-void-green/15 rounded-full filter blur-2xl pointer-events-none"></div>
+                
+                <div class="flex flex-col items-center w-full">
+                    <div class="animate-float mb-5" style="animation-delay: 1.8s;">
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-green bg-void-green/10 border border-void-green/30 px-3 py-1 rounded-full uppercase">
+                            Bio-Physics
+                        </span>
+                    </div>
+
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-green">
+                        CYBER <span class="text-void-green">SLIME LAB</span>
+                    </h2>
+                    
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
+                        Synthesize glowing chemical slimes, experiment with physics blocks, and build your high-tech virtual slime laboratory.
+                    </p>
+                </div>
+
+                <!-- Launch Button CTA -->
+                <div class="relative group z-10 w-full mt-auto">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-void-green to-void-indigo rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
+                    <a href="https://hijdinihihdihidhidh.github.io/Mslime/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-green/40 hover:border-void-green text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                        <span>PLAY SLIME LAB</span>
+                        <i class="fa-solid fa-square-arrow-up-right text-void-green text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
                     </a>
                 </div>
             </div>
@@ -259,10 +326,12 @@
             <div>
                 <p class="text-xs text-gray-500 font-sans">&copy; 2026 Void Portal. All rights reserved.</p>
             </div>
-            <div class="flex space-x-6">
-                <a href="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" target="_blank" class="text-gray-500 hover:text-void-cyan transition text-xs">Void Jump</a>
-                <a href="https://hijdinihihdihidhidh.github.io/mquest-/" target="_blank" class="text-gray-500 hover:text-void-gold transition text-xs">Math Dungeon</a>
-                <a href="#suggest-box" class="text-gray-500 hover:text-void-cyan transition text-xs">Send Suggestion</a>
+            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs">
+                <a href="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" target="_blank" class="text-gray-500 hover:text-void-cyan transition">Void Jump</a>
+                <a href="https://hijdinihihdihidhidh.github.io/mquest-/" target="_blank" class="text-gray-500 hover:text-void-gold transition">Math Dungeon</a>
+                <a href="https://hijdinihihdihidhidh.github.io/mslice/" target="_blank" class="text-gray-500 hover:text-void-magenta transition">Math Blade</a>
+                <a href="https://hijdinihihdihidhidh.github.io/Mslime/" target="_blank" class="text-gray-500 hover:text-void-green transition">Cyber Slime Lab</a>
+                <a href="#suggest-box" class="text-gray-500 hover:text-void-cyan transition">Send Suggestion</a>
             </div>
         </div>
     </footer>
