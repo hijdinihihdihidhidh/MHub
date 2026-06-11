@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Void Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Space Grotesk & Orbitron -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        void: {
+                            deep: '#030008',
+                            purple: '#4f1a91',
+                            indigo: '#2e0854',
+                            magenta: '#d9117f',
+                            cyan: '#00f3ff',
+                            gold: '#ffb700',
+                        }
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 20px rgba(0, 243, 255, 0.4), 0 0 40px rgba(0, 243, 255, 0.1)',
+                        'neon-magenta': '0 0 20px rgba(217, 17, 127, 0.4), 0 0 40px rgba(217, 17, 127, 0.1)',
+                        'neon-gold': '0 0 20px rgba(255, 183, 0, 0.4), 0 0 40px rgba(255, 183, 0, 0.1)',
+                    },
+                    animation: {
+                        'pulse-glow': 'pulseGlow 2s infinite alternate',
+                        'float': 'float 4s ease-in-out infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030008;
+            overflow-x: hidden;
+        }
+        @keyframes pulseGlow {
+            0% {
+                box-shadow: 0 0 15px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.2);
+            }
+            100% {
+                box-shadow: 0 0 30px rgba(217, 17, 127, 0.6), inset 0 0 20px rgba(217, 17, 127, 0.4);
+            }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6), 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+        .text-glow-magenta {
+            text-shadow: 0 0 10px rgba(217, 17, 127, 0.6), 0 0 20px rgba(217, 17, 127, 0.2);
+        }
+        .text-glow-gold {
+            text-shadow: 0 0 10px rgba(255, 183, 0, 0.6), 0 0 20px rgba(255, 183, 0, 0.2);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030008;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2e0854;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d9117f;
+        }
+    </style>
+</head>
+<body class="text-white selection:bg-void-magenta selection:text-white relative min-h-screen flex flex-col justify-between">
+
+    <!-- Animated Canvas Background -->
+    <canvas id="voidBg" class="absolute inset-0 z-0 pointer-events-none"></canvas>
+
+    <!-- Header Navigation -->
+    <header class="relative z-10 border-b border-white/10 backdrop-blur-md bg-void-deep/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-void-magenta to-void-cyan flex items-center justify-center shadow-neon-cyan">
+                    <i class="fa-solid fa-gamepad text-xl text-white"></i>
+                </div>
+                <span class="font-display font-black text-xl tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-void-cyan to-void-magenta">
+                    VOID PORTAL
+                </span>
+            </div>
+            
+            <!-- Controls -->
+            <div class="flex items-center space-x-4">
+                <button id="synthToggle" class="flex items-center space-x-2 bg-void-purple/20 hover:bg-void-purple/50 border border-void-purple/40 px-3 py-1.5 rounded-full text-xs transition duration-300">
+                    <i class="fa-solid fa-volume-xmark" id="audioIcon"></i>
+                    <span class="hidden sm:inline font-semibold uppercase tracking-wider">Atmosphere</span>
+                </button>
+                <a href="#suggest-box" class="text-sm text-gray-400 hover:text-void-cyan transition">Suggest</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Arcade Dashboard -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 flex flex-col items-center flex-grow">
+        
+        <!-- Welcome Banner -->
+        <div class="mb-10 transform hover:scale-105 transition-transform duration-300">
+            <div class="bg-gradient-to-r from-void-indigo/80 to-void-purple/80 border border-void-cyan/50 rounded-full px-6 py-2 flex items-center space-x-3 backdrop-blur-md shadow-[0_0_15px_rgba(0,243,255,0.2)]">
+                <span class="flex h-2 w-2 relative">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-void-cyan opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-void-cyan"></span>
+                </span>
+                <span class="text-xs sm:text-sm font-semibold tracking-wide text-void-cyan">PORTAL STATUS: MULTI-CHANNEL ACTIVE</span>
+            </div>
+        </div>
+
+        <div class="text-center mb-12">
+            <h1 class="font-display font-black text-4xl md:text-6xl tracking-tight mb-3">
+                ARCADE <span class="bg-clip-text text-transparent bg-gradient-to-r from-void-cyan via-void-magenta to-void-gold">CABINET</span>
+            </h1>
+            <p class="text-gray-400 text-sm max-w-lg mx-auto">Select a cosmic channel module to launch your gameplay session in a separate portal tab.</p>
+        </div>
+
+        <!-- Multi-Game Dual Columns Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl mb-16">
+            
+            <!-- GAME 1: Void Jump -->
+            <div class="bg-void-deep/60 border border-void-cyan/30 rounded-3xl p-8 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-cyan/70 transition-all duration-300 group">
+                <!-- Ambient glow behind card -->
+                <div class="absolute -top-24 -left-24 w-48 h-48 bg-void-cyan/15 rounded-full filter blur-2xl pointer-events-none"></div>
+                
+                <div class="flex flex-col items-center">
+                    <div class="animate-float mb-6">
+                        <span class="text-[10px] font-display font-bold tracking-widest text-void-cyan bg-void-cyan/10 border border-void-cyan/30 px-4 py-1.5 rounded-full uppercase">
+                            Platform Reflex
+                        </span>
+                    </div>
+
+                    <h2 class="font-display font-black text-3xl md:text-4xl tracking-tight mb-4 text-glow">
+                        VOID <span class="text-void-cyan">JUMP</span>
+                    </h2>
+                    
+                    <p class="text-gray-400 text-sm mb-8 max-w-sm leading-relaxed">
+                        Leap across unstable fluorescent nodes, escape the crushing vertical gravity waves, and set extreme high score vectors.
+                    </p>
+                </div>
+
+                <!-- Launch Button CTA -->
+                <div class="relative group z-10 w-full max-w-xs">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-void-cyan to-void-purple rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
+                    <a href="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" target="_blank" rel="noopener noreferrer" class="relative w-full py-4 bg-void-deep border border-void-cyan/40 hover:border-void-cyan text-white rounded-xl font-display font-bold text-sm tracking-widest flex items-center justify-center space-x-3 transition duration-300">
+                        <span>PLAY VOID JUMP</span>
+                        <i class="fa-solid fa-square-arrow-up-right text-void-cyan text-sm group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- GAME 2: Math Dungeon -->
+            <div class="bg-void-deep/60 border border-void-gold/30 rounded-3xl p-8 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-gold/70 transition-all duration-300 group">
+                <!-- Ambient glow behind card -->
+                <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-void-gold/15 rounded-full filter blur-2xl pointer-events-none"></div>
+                
+                <div class="flex flex-col items-center">
+                    <div class="animate-float mb-6" style="animation-delay: 2s;">
+                        <span class="text-[10px] font-display font-bold tracking-widest text-void-gold bg-void-gold/10 border border-void-gold/30 px-4 py-1.5 rounded-full uppercase">
+                            RPG adventure
+                        </span>
+                    </div>
+
+                    <h2 class="font-display font-black text-3xl md:text-4xl tracking-tight mb-4 text-glow-gold">
+                        MATH <span class="text-void-gold">DUNGEON</span>
+                    </h2>
+                    
+                    <p class="text-gray-400 text-sm mb-8 max-w-sm leading-relaxed">
+                        Conquer dangerous algebraic quests, resolve numeric locks, battle monsters, and navigate your way out of the math dungeon.
+                    </p>
+                </div>
+
+                <!-- Launch Button CTA -->
+                <div class="relative group z-10 w-full max-w-xs">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-void-gold to-void-magenta rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
+                    <a href="https://hijdinihihdihidhidh.github.io/mquest-/" target="_blank" rel="noopener noreferrer" class="relative w-full py-4 bg-void-deep border border-void-gold/40 hover:border-void-gold text-white rounded-xl font-display font-bold text-sm tracking-widest flex items-center justify-center space-x-3 transition duration-300">
+                        <span>PLAY MATH DUNGEON</span>
+                        <i class="fa-solid fa-square-arrow-up-right text-void-gold text-sm group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Suggest a Game Box -->
+        <section id="suggest-box" class="w-full max-w-2xl bg-void-deep/50 border border-white/10 rounded-3xl p-8 backdrop-blur-md text-center shadow-lg relative overflow-hidden">
+            <div class="absolute -right-20 -bottom-20 w-48 h-48 bg-void-magenta/5 rounded-full filter blur-xl"></div>
+            
+            <h3 class="font-display font-extrabold text-xl text-void-cyan mb-2">
+                <i class="fa-solid fa-paper-plane mr-2 text-void-cyan"></i> SUGGESTION PORTAL
+            </h3>
+            <p class="text-xs text-gray-400 mb-6 leading-relaxed">
+                Have a great game idea or update feedback? Write it below to send it directly to the system curator at <span class="text-void-cyan font-mono">wongh128@beaconhill.edu.hk</span>.
+            </p>
+            
+            <form id="suggestionForm" class="space-y-4 text-left max-w-md mx-auto">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Name</label>
+                    <input id="senderName" type="text" required placeholder="Pilot Callsign (e.g., StarRider)" class="w-full bg-void-deep/80 border border-white/10 focus:border-void-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition">
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Suggestion / Feedback</label>
+                    <textarea id="suggestionContent" required rows="4" placeholder="Describe your game idea or recommendations here..." class="w-full bg-void-deep/80 border border-white/10 focus:border-void-magenta rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition resize-none"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-void-indigo to-void-purple hover:from-void-purple hover:to-void-magenta rounded-xl font-display font-bold text-sm tracking-wider uppercase transition duration-300 flex items-center justify-center gap-2">
+                    Send to Curator <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
+                </button>
+            </form>
+
+            <!-- Manual Fallback Panel (hidden initially, displays if needed) -->
+            <div id="manualFallbackBox" class="mt-6 p-4 bg-void-deep/90 border border-void-magenta/30 rounded-2xl hidden text-left max-w-md mx-auto animate-fade-in">
+                <p class="text-xs text-void-magenta font-bold mb-1"><i class="fa-solid fa-circle-info"></i> Didn't open your mail app automatically?</p>
+                <p class="text-[11px] text-gray-400 mb-3">Copy the pre-made text below and email it directly to <strong class="text-void-cyan">wongh128@beaconhill.edu.hk</strong>:</p>
+                <textarea id="fallbackCopyText" readonly class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-gray-300 focus:outline-none h-24 mb-2 font-sans"></textarea>
+                <button id="copyFallbackBtn" class="py-1.5 px-3 bg-void-cyan/10 hover:bg-void-cyan/20 border border-void-cyan/30 text-void-cyan text-xs font-bold rounded-lg transition-all duration-200">
+                    <i class="fa-solid fa-copy mr-1"></i> Copy Suggestion Text
+                </button>
+            </div>
+        </section>
+
+        <!-- Custom Notification Toast -->
+        <div id="toast" class="fixed bottom-6 right-6 z-50 bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm">
+            <div class="w-8 h-8 rounded-full bg-void-cyan/10 flex items-center justify-center text-void-cyan">
+                <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+            </div>
+            <div>
+                <p class="text-sm font-bold" id="toastTitle">Success</p>
+                <p class="text-xs text-gray-400" id="toastMsg">Action recorded successfully.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Aesthetic Footer -->
+    <footer class="relative z-10 border-t border-white/5 bg-void-deep/60 backdrop-blur-md py-8 mt-12 w-full">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-4">
+            <div>
+                <p class="text-xs text-gray-500 font-sans">&copy; 2026 Void Portal. All rights reserved.</p>
+            </div>
+            <div class="flex space-x-6">
+                <a href="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" target="_blank" class="text-gray-500 hover:text-void-cyan transition text-xs">Void Jump</a>
+                <a href="https://hijdinihihdihidhidh.github.io/mquest-/" target="_blank" class="text-gray-500 hover:text-void-gold transition text-xs">Math Dungeon</a>
+                <a href="#suggest-box" class="text-gray-500 hover:text-void-cyan transition text-xs">Send Suggestion</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive Background, Sound, and Submission Logic JS -->
+    <script>
+        // ----------------- SUGGESTION EMAIL DISPATCH -----------------
+        const suggestionForm = document.getElementById('suggestionForm');
+        const senderNameInput = document.getElementById('senderName');
+        const suggestionContentInput = document.getElementById('suggestionContent');
+        
+        const manualFallbackBox = document.getElementById('manualFallbackBox');
+        const fallbackCopyText = document.getElementById('fallbackCopyText');
+        const copyFallbackBtn = document.getElementById('copyFallbackBtn');
+
+        suggestionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const name = senderNameInput.value.trim();
+            const text = suggestionContentInput.value.trim();
+            const curatorEmail = "wongh128@beaconhill.edu.hk";
+
+            if (name && text) {
+                // Construct parameters for email client
+                const subject = `Void Portal Suggestion from @${name}`;
+                const body = `Hi Curator,\n\nHere is a new suggestion submitted for Void Portal:\n\n"${text}"\n\nBest regards,\n${name}`;
+                const mailtoUrl = `mailto:${curatorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+                try {
+                    // programmatically trigger mailto link
+                    const dispatchLink = document.createElement('a');
+                    dispatchLink.href = mailtoUrl;
+                    dispatchLink.target = '_blank';
+                    document.body.appendChild(dispatchLink);
+                    dispatchLink.click();
+                    document.body.removeChild(dispatchLink);
+
+                    showToast("Opening Mail Client ✉️", "Opened your mail client to send to wongh128@beaconhill.edu.hk.");
+                } catch (err) {
+                    console.warn("Direct dispatch blocked, triggering fallback template.");
+                }
+
+                // Populate and reveal the fallback copy-paste section
+                fallbackCopyText.value = `To: ${curatorEmail}\nSubject: ${subject}\n\n${body}`;
+                manualFallbackBox.classList.remove('hidden');
+                manualFallbackBox.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // Copy fallback helper action
+        copyFallbackBtn.addEventListener('click', () => {
+            fallbackCopyText.select();
+            document.execCommand('copy');
+            showToast("Copied to Clipboard 📋", "You can now paste the text into your favorite mail service!");
+        });
+
+
+        // ----------------- BACKGROUND ANIMATION -----------------
+        const canvas = document.getElementById('voidBg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 150 };
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = document.documentElement.scrollHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.opacity = Math.random() * 0.5 + 0.2;
+                this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f';
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (mouse.x && mouse.y) {
+                    let dx = mouse.x - this.x;
+                    let dy = mouse.y - this.y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < mouse.radius) {
+                        let force = (mouse.radius - distance) / mouse.radius;
+                        this.x -= dx * force * 0.02;
+                        this.y -= dy * force * 0.02;
+                    }
+                }
+
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const numParticles = Math.min((canvas.width * canvas.height) / 10000, 200);
+            for (let i = 0; i < numParticles; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        resizeCanvas();
+        initParticles();
+        animate();
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.pageY;
+        });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+
+        // ----------------- WEB AUDIO SYNTH ENGINE -----------------
+        let audioCtx = null;
+        let filterNode = null;
+        let gainNode = null;
+        let soundOn = false;
+
+        function startSynth() {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                filterNode = audioCtx.createBiquadFilter();
+                filterNode.type = 'lowpass';
+                filterNode.frequency.setValueAtTime(300, audioCtx.currentTime);
+                filterNode.Q.setValueAtTime(5, audioCtx.currentTime);
+
+                gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+
+                const createVoice = (freq, detune) => {
+                    let osc = audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    osc.detune.setValueAtTime(detune, audioCtx.currentTime);
+                    osc.connect(filterNode);
+                    osc.start();
+                    return osc;
+                };
+
+                const osc1 = createVoice(55, -10);
+                const osc2 = createVoice(110, 10);
+
+                let lfo = audioCtx.createOscillator();
+                lfo.frequency.setValueAtTime(0.1, audioCtx.currentTime);
+                let lfoGain = audioCtx.createGain();
+                lfoGain.gain.setValueAtTime(150, audioCtx.currentTime);
+                
+                lfo.connect(lfoGain);
+                lfoGain.connect(filterNode.frequency);
+                lfo.start();
+
+                filterNode.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                filterNode.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 3);
+
+            } catch (err) {
+                console.warn("Audio Context could not initialize.");
+            }
+        }
+
+        const synthToggle = document.getElementById('synthToggle');
+        const audioIcon = document.getElementById('audioIcon');
+
+        synthToggle.addEventListener('click', () => {
+            if (!soundOn) {
+                if (!audioCtx) {
+                    startSynth();
+                } else if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                soundOn = true;
+                audioIcon.className = 'fa-solid fa-volume-high text-void-cyan';
+                synthToggle.classList.add('border-void-cyan/50');
+            } else {
+                if (audioCtx) {
+                    audioCtx.suspend();
+                }
+                soundOn = false;
+                audioIcon.className = 'fa-solid fa-volume-xmark';
+                synthToggle.classList.remove('border-void-cyan/50');
+            }
+        });
+
+
+        // ----------------- TOAST HELPER -----------------
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMsg').innerText = message;
+            
+            toast.className = 'fixed bottom-6 right-6 z-50 bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform transition-all duration-300 flex items-center space-x-3 max-w-sm opacity-100 translate-y-0';
+            
+            setTimeout(() => {
+                toast.className = 'fixed bottom-6 right-6 z-50 bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm';
+            }, 4000);
+        }
+
+    </script>
+</body>
+</html>
