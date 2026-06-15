@@ -39,10 +39,12 @@
                         'neon-gold': '0 0 20px rgba(255, 183, 0, 0.4), 0 0 40px rgba(255, 183, 0, 0.1)',
                         'neon-green': '0 0 20px rgba(0, 255, 102, 0.4), 0 0 40px rgba(0, 255, 102, 0.1)',
                         'neon-orange': '0 0 20px rgba(255, 102, 0, 0.4), 0 0 40px rgba(255, 102, 0, 0.1)',
+                        'neon-rainbow': '0 0 20px rgba(255, 255, 255, 0.5), 0 0 40px rgba(0, 243, 255, 0.3)',
                     },
                     animation: {
                         'pulse-glow': 'pulseGlow 2s infinite alternate',
                         'float': 'float 4s ease-in-out infinite',
+                        'rainbow-spin': 'rainbowSpin 4s linear infinite',
                     }
                 }
             }
@@ -65,6 +67,10 @@
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
         }
+        @keyframes rainbowSpin {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
         .text-glow {
             text-shadow: 0 0 10px rgba(0, 243, 255, 0.6), 0 0 20px rgba(0, 243, 255, 0.2);
         }
@@ -80,6 +86,41 @@
         .text-glow-orange {
             text-shadow: 0 0 10px rgba(255, 102, 0, 0.6), 0 0 20px rgba(255, 102, 0, 0.2);
         }
+        .text-glow-rainbow {
+            animation: rainbowSpin 4s linear infinite;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Floating click notifications */
+        .orb-pop-text {
+            animation: floatUpAndOut 1.2s forwards ease-out;
+            pointer-events: none;
+        }
+        @keyframes floatUpAndOut {
+            0% {
+                transform: translateY(0) scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-80px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Orb floating paths */
+        .gold-orb-glow {
+            box-shadow: 0 0 20px #ffb700, 0 0 40px rgba(255, 183, 0, 0.6);
+            animation: orbPulse 1.5s infinite ease-in-out alternate;
+        }
+        .rainbow-orb-glow {
+            box-shadow: 0 0 25px rgba(255,255,255,1), 0 0 50px rgba(255,255,255,0.5);
+            animation: orbPulse 1s infinite ease-in-out alternate, rainbowSpin 3s linear infinite;
+        }
+        @keyframes orbPulse {
+            0% { transform: scale(1); filter: brightness(1); }
+            100% { transform: scale(1.15); filter: brightness(1.3); }
+        }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
@@ -98,241 +139,266 @@
 </head>
 <body class="text-white selection:bg-void-magenta selection:text-white relative min-h-screen flex flex-col justify-between">
 
+    <!-- Interactive container for floating Orbies -->
+    <div id="orbFieldContainer" class="absolute inset-0 overflow-hidden z-30 pointer-events-none"></div>
+
+    <!-- Theme Background Glow Layer for Unlocked Title Rarities -->
+    <div id="themeBgGlow" class="absolute inset-0 pointer-events-none z-0 transition-all duration-1000 opacity-40"></div>
+
     <!-- Animated Canvas Background -->
     <canvas id="voidBg" class="absolute inset-0 z-0 pointer-events-none"></canvas>
 
     <!-- Header Navigation -->
-    <header class="relative z-10 border-b border-white/10 backdrop-blur-md bg-void-deep/40">
+    <header class="relative z-40 border-b border-white/10 backdrop-blur-md bg-void-deep/40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-void-magenta to-void-cyan flex items-center justify-center shadow-neon-cyan">
+                <button id="specialOrbTrigger" class="w-10 h-10 rounded-lg bg-gradient-to-tr from-void-magenta via-void-cyan to-void-gold flex items-center justify-center shadow-neon-cyan cursor-pointer transition-transform hover:scale-110 active:scale-95 animate-pulse" title="Generate Master Orb Anomaly (+100!)">
                     <i class="fa-solid fa-gamepad text-xl text-white"></i>
-                </div>
+                </button>
                 <span class="font-display font-black text-xl tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-void-cyan to-void-magenta">
                     VOID PORTAL
                 </span>
             </div>
             
-            <!-- Controls -->
             <div class="flex items-center space-x-4">
+                <!-- Equipped Title Display Badge -->
+                <div id="equippedTitleBadge" class="hidden sm:flex items-center px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 text-[11px] font-display font-black tracking-wide"></div>
+
+                <!-- Orbies Currency Wallet -->
+                <div class="bg-void-gold/10 border-2 border-void-gold/40 rounded-full px-4 py-1.5 flex items-center space-x-2 shadow-[0_0_15px_rgba(255,183,0,0.15)]">
+                    <i class="fa-solid fa-circle-nodes text-void-gold text-sm"></i>
+                    <span id="orbiesCount" class="font-display font-black text-sm text-void-gold tracking-wider">0</span>
+                    <span class="text-[10px] text-void-gold/80 font-bold uppercase tracking-widest hidden xs:inline">Orbies</span>
+                </div>
+
                 <button id="synthToggle" class="flex items-center space-x-2 bg-void-purple/20 hover:bg-void-purple/50 border border-void-purple/40 px-3 py-1.5 rounded-full text-xs transition duration-300">
                     <i class="fa-solid fa-volume-xmark" id="audioIcon"></i>
                     <span class="hidden sm:inline font-semibold uppercase tracking-wider">Atmosphere</span>
                 </button>
-                <a href="#suggest-box" class="text-sm text-gray-400 hover:text-void-cyan transition">Suggest</a>
             </div>
         </div>
     </header>
 
-    <!-- Main Arcade Dashboard -->
-    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 flex flex-col items-center flex-grow">
-        
-        <!-- Welcome Banner -->
-        <div class="mb-10 transform hover:scale-105 transition-transform duration-300">
-            <div class="bg-gradient-to-r from-void-indigo/80 to-void-purple/80 border border-void-cyan/50 rounded-full px-6 py-2 flex items-center space-x-3 backdrop-blur-md shadow-[0_0_15px_rgba(0,243,255,0.2)]">
-                <span class="flex h-2 w-2 relative">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-void-cyan opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-void-cyan"></span>
-                </span>
-                <span class="text-xs sm:text-sm font-semibold tracking-wide text-void-cyan">PORTAL STATUS: MULTI-CHANNEL ACTIVE</span>
-            </div>
+    <!-- Rainbow Multiplier Indicator Alert -->
+    <div id="rainbowMultiplierAlert" class="hidden relative z-40 bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500 p-0.5 animate-pulse">
+        <div class="bg-void-deep/90 py-2 text-center text-xs font-display font-black tracking-widest text-white flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles animate-spin text-void-gold"></i>
+            <span>RAINBOW MULTIPLIER ACTIVE! DOUBLE ORBY YIELD (2X)</span>
+            <span id="multiplierCountdown" class="text-void-cyan">[30s]</span>
         </div>
+    </div>
+
+    <!-- Main Arcade Dashboard -->
+    <main class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 flex flex-col items-center flex-grow">
 
         <div class="text-center mb-12">
             <h1 class="font-display font-black text-4xl md:text-6xl tracking-tight mb-3">
                 ARCADE <span class="bg-clip-text text-transparent bg-gradient-to-r from-void-cyan via-void-magenta to-void-gold">CABINET</span>
             </h1>
-            <p class="text-gray-400 text-sm max-w-lg mx-auto">Select a cosmic channel module to launch your gameplay session in a separate portal tab.</p>
+            <p class="text-gray-400 text-sm max-w-lg mx-auto">Collect background Orbies to unlock cosmic gamepasses and discover legendary titles.</p>
         </div>
 
-        <!-- Multi-Game Grid (Updated to handle 5 games cleanly) -->
+        <!-- Multi-Game Grid (5 games) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mb-16 justify-center">
             
             <!-- GAME 1: Void Jump -->
-            <div class="bg-void-deep/60 border border-void-cyan/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-cyan/70 transition-all duration-300 group">
-                <!-- Ambient glow behind card -->
+            <div id="cardVoidJump" class="bg-void-deep/60 border border-void-cyan/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl transition-all duration-300 group min-h-[380px]">
+                <div id="lockOverlayVoidJump" class="absolute inset-0 bg-void-deep/95 backdrop-blur-lg z-20 flex flex-col items-center justify-center p-6 text-center border-2 border-void-cyan/20 rounded-3xl">
+                    <div class="w-14 h-14 rounded-full bg-void-cyan/10 border border-void-cyan/30 flex items-center justify-center text-void-cyan mb-4 animate-bounce">
+                        <i class="fa-solid fa-lock text-xl"></i>
+                    </div>
+                    <span class="text-[10px] font-display font-bold tracking-widest text-void-cyan bg-void-cyan/10 border border-void-cyan/30 px-3 py-1 rounded-full uppercase mb-2">
+                        O.G. Gamepass
+                    </span>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Void Jump</h3>
+                    <p class="text-xs text-gray-400 mb-6 max-w-[200px]">Unlock permanently to access original high-velocity platforms.</p>
+                    <button id="unlockOGBtn" class="px-6 py-2.5 bg-void-cyan hover:bg-white text-void-deep font-display font-bold text-xs rounded-xl shadow-neon-cyan transition duration-300 uppercase tracking-wider">
+                        <span>Unlock (150 Orbies)</span>
+                    </button>
+                </div>
                 <div class="absolute -top-24 -left-24 w-48 h-48 bg-void-cyan/15 rounded-full filter blur-2xl pointer-events-none"></div>
-                
                 <div class="flex flex-col items-center w-full">
                     <div class="animate-float mb-5">
-                        <span class="text-[9px] font-display font-bold tracking-widest text-void-cyan bg-void-cyan/10 border border-void-cyan/30 px-3 py-1 rounded-full uppercase">
-                            Platform Reflex
-                        </span>
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-cyan bg-void-cyan/10 border border-void-cyan/30 px-3 py-1 rounded-full uppercase">Platform Reflex</span>
                     </div>
-
-                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow">
-                        VOID <span class="text-void-cyan">JUMP</span>
-                    </h2>
-                    
-                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
-                        Leap across unstable fluorescent nodes, escape the crushing vertical gravity waves, and set extreme high score vectors.
-                    </p>
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow">VOID <span class="text-void-cyan">JUMP</span></h2>
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">Leap across unstable fluorescent nodes, escape the crushing vertical gravity waves, and set extreme high score vectors.</p>
                 </div>
-
-                <!-- Launch Button CTA -->
                 <div class="relative group z-10 w-full mt-auto">
                     <div class="absolute -inset-1 bg-gradient-to-r from-void-cyan to-void-purple rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
-                    <a href="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-cyan/40 hover:border-void-cyan text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                    <button data-url="https://hijdinihihdihidhidh.github.io/GLOW-JUMP/" class="play-btn relative w-full py-3 bg-void-deep border border-void-cyan/40 hover:border-void-cyan text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
                         <span>PLAY VOID JUMP</span>
                         <i class="fa-solid fa-square-arrow-up-right text-void-cyan text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
 
             <!-- GAME 2: Math Dungeon -->
-            <div class="bg-void-deep/60 border border-void-gold/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-gold/70 transition-all duration-300 group">
-                <!-- Ambient glow behind card -->
+            <div class="bg-void-deep/60 border border-void-gold/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-gold/70 transition-all duration-300 group min-h-[380px]">
                 <div class="absolute -bottom-24 -right-24 w-48 h-48 bg-void-gold/15 rounded-full filter blur-2xl pointer-events-none"></div>
-                
                 <div class="flex flex-col items-center w-full">
                     <div class="animate-float mb-5" style="animation-delay: 2.5s;">
-                        <span class="text-[9px] font-display font-bold tracking-widest text-void-gold bg-void-gold/10 border border-void-gold/30 px-3 py-1 rounded-full uppercase">
-                            RPG Adventure
-                        </span>
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-gold bg-void-gold/10 border border-void-gold/30 px-3 py-1 rounded-full uppercase">RPG Adventure</span>
                     </div>
-
-                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-gold">
-                        MATH <span class="text-void-gold">DUNGEON</span>
-                    </h2>
-                    
-                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
-                        Conquer dangerous algebraic quests, resolve numeric locks, battle monsters, and navigate your way out of the math dungeon.
-                    </p>
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-gold">MATH <span class="text-void-gold">DUNGEON</span></h2>
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">Conquer dangerous algebraic quests, resolve numeric locks, battle monsters, and navigate your way out of the math dungeon.</p>
                 </div>
-
-                <!-- Launch Button CTA -->
                 <div class="relative group z-10 w-full mt-auto">
                     <div class="absolute -inset-1 bg-gradient-to-r from-void-gold to-void-magenta rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
-                    <a href="https://hijdinihihdihidhidh.github.io/mquest-/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-gold/40 hover:border-void-gold text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                    <button data-url="https://hijdinihihdihidhidh.github.io/mquest-/" class="play-btn relative w-full py-3 bg-void-deep border border-void-gold/40 hover:border-void-gold text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
                         <span>PLAY DUNGEON</span>
                         <i class="fa-solid fa-square-arrow-up-right text-void-gold text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
 
             <!-- GAME 3: Math Blade -->
-            <div class="bg-void-deep/60 border border-void-magenta/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-magenta/70 transition-all duration-300 group">
-                <!-- Ambient glow behind card -->
+            <div id="cardMathBlade" class="bg-void-deep/60 border border-void-magenta/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl transition-all duration-300 group min-h-[380px]">
                 <div class="absolute -top-24 -right-24 w-48 h-48 bg-void-magenta/15 rounded-full filter blur-2xl pointer-events-none"></div>
-                
                 <div class="flex flex-col items-center w-full">
                     <div class="animate-float mb-5" style="animation-delay: 1.2s;">
-                        <span class="text-[9px] font-display font-bold tracking-widest text-void-magenta bg-void-magenta/10 border border-void-magenta/30 px-3 py-1 rounded-full uppercase">
-                            Slice Action
-                        </span>
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-magenta bg-void-magenta/10 border border-void-magenta/30 px-3 py-1 rounded-full uppercase">Slice Action</span>
                     </div>
-
-                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-magenta">
-                        MATH <span class="text-void-magenta">BLADE</span>
-                    </h2>
-                    
-                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
-                        Slice through floating math problems, complete equations with speed-cuts, and sharpen your quick-thinking mental math reflexes.
-                    </p>
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-magenta">MATH <span class="text-void-magenta">BLADE</span></h2>
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">Slice through floating math problems, complete equations with speed-cuts, and sharpen your quick-thinking mental math reflexes.</p>
                 </div>
-
-                <!-- Launch Button CTA -->
                 <div class="relative group z-10 w-full mt-auto">
                     <div class="absolute -inset-1 bg-gradient-to-r from-void-magenta to-void-purple rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
-                    <a href="https://hijdinihihdihidhidh.github.io/mslice/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-magenta/40 hover:border-void-magenta text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                    <button data-url="https://hijdinihihdihidhidh.github.io/mslice/" class="play-btn relative w-full py-3 bg-void-deep border border-void-magenta/40 hover:border-void-magenta text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
                         <span>PLAY MATH BLADE</span>
                         <i class="fa-solid fa-square-arrow-up-right text-void-magenta text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
 
             <!-- GAME 4: Cyber Slime Lab -->
-            <div class="bg-void-deep/60 border border-void-green/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-green/70 transition-all duration-300 group">
-                <!-- Ambient glow behind card -->
+            <div id="cardCyberSlime" class="bg-void-deep/60 border border-void-green/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl transition-all duration-300 group min-h-[380px]">
+                <div id="lockOverlayCyberSlime" class="absolute inset-0 bg-void-deep/95 backdrop-blur-lg z-20 flex flex-col items-center justify-center p-6 text-center border-2 border-void-magenta/20 rounded-3xl">
+                    <div class="w-14 h-14 rounded-full bg-void-magenta/10 border border-void-magenta/30 flex items-center justify-center text-void-magenta mb-4 animate-bounce">
+                        <i class="fa-solid fa-hourglass text-xl"></i>
+                    </div>
+                    <span class="text-[10px] font-display font-bold tracking-widest text-void-magenta bg-void-magenta/10 border border-void-magenta/30 px-3 py-1 rounded-full uppercase mb-2">Early Access</span>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Cyber Slime Lab</h3>
+                    <p class="text-xs text-gray-400 mb-6 max-w-[200px]">Unlock Early Access permanently to enjoy bio-physics synthesis modules.</p>
+                    <button class="unlockEABtn px-6 py-2.5 bg-void-magenta hover:bg-white text-void-deep hover:text-void-magenta font-display font-bold text-xs rounded-xl shadow-neon-magenta transition duration-300 uppercase tracking-wider">
+                        <span>Unlock (150 Orbies)</span>
+                    </button>
+                </div>
                 <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-void-green/15 rounded-full filter blur-2xl pointer-events-none"></div>
-                
                 <div class="flex flex-col items-center w-full">
                     <div class="animate-float mb-5" style="animation-delay: 1.8s;">
-                        <span class="text-[9px] font-display font-bold tracking-widest text-void-green bg-void-green/10 border border-void-green/30 px-3 py-1 rounded-full uppercase">
-                            Bio-Physics
-                        </span>
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-green bg-void-green/10 border border-void-green/30 px-3 py-1 rounded-full uppercase">Bio-Physics</span>
                     </div>
-
-                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-green">
-                        CYBER <span class="text-void-green">SLIME LAB</span>
-                    </h2>
-                    
-                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
-                        Synthesize glowing chemical slimes, experiment with physics blocks, and build your high-tech virtual slime laboratory.
-                    </p>
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-green">CYBER <span class="text-void-green">SLIME LAB</span></h2>
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">Synthesize glowing chemical slimes, experiment with physics blocks, and build your high-tech virtual slime laboratory.</p>
                 </div>
-
-                <!-- Launch Button CTA -->
                 <div class="relative group z-10 w-full mt-auto">
                     <div class="absolute -inset-1 bg-gradient-to-r from-void-green to-void-indigo rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
-                    <a href="https://hijdinihihdihidhidh.github.io/Mslime/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-green/40 hover:border-void-green text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                    <button data-url="https://hijdinihihdihidhidh.github.io/Mslime/" class="play-btn relative w-full py-3 bg-void-deep border border-void-green/40 hover:border-void-green text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
                         <span>PLAY SLIME LAB</span>
                         <i class="fa-solid fa-square-arrow-up-right text-void-green text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
 
             <!-- GAME 5: Math Arena -->
-            <div class="bg-void-deep/60 border border-void-orange/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl hover:border-void-orange/70 transition-all duration-300 group">
-                <!-- Ambient glow behind card -->
+            <div id="cardMathArena" class="bg-void-deep/60 border border-void-orange/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl transition-all duration-300 group min-h-[380px]">
+                <div id="lockOverlayMathArena" class="absolute inset-0 bg-void-deep/95 backdrop-blur-lg z-20 flex flex-col items-center justify-center p-6 text-center border-2 border-void-magenta/20 rounded-3xl">
+                    <div class="w-14 h-14 rounded-full bg-void-magenta/10 border border-void-magenta/30 flex items-center justify-center text-void-magenta mb-4 animate-bounce">
+                        <i class="fa-solid fa-hourglass text-xl"></i>
+                    </div>
+                    <span class="text-[10px] font-display font-bold tracking-widest text-void-magenta bg-void-magenta/10 border border-void-magenta/30 px-3 py-1 rounded-full uppercase mb-2">Early Access</span>
+                    <h3 class="font-display font-bold text-lg text-white mb-2">Math Arena</h3>
+                    <p class="text-xs text-gray-400 mb-6 max-w-[200px]">Unlock Early Access permanently to launch digital colosseum battle zones.</p>
+                    <button class="unlockEABtn px-6 py-2.5 bg-void-magenta hover:bg-white text-void-deep hover:text-void-magenta font-display font-bold text-xs rounded-xl shadow-neon-magenta transition duration-300 uppercase tracking-wider">
+                        <span>Unlock (150 Orbies)</span>
+                    </button>
+                </div>
                 <div class="absolute -top-24 -right-24 w-48 h-48 bg-void-orange/15 rounded-full filter blur-2xl pointer-events-none"></div>
-                
                 <div class="flex flex-col items-center w-full">
                     <div class="animate-float mb-5" style="animation-delay: 0.6s;">
-                        <span class="text-[9px] font-display font-bold tracking-widest text-void-orange bg-void-orange/10 border border-void-orange/30 px-3 py-1 rounded-full uppercase">
-                            Battle Tactics
-                        </span>
+                        <span class="text-[9px] font-display font-bold tracking-widest text-void-orange bg-void-orange/10 border border-void-orange/30 px-3 py-1 rounded-full uppercase">Battle Tactics</span>
                     </div>
-
-                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-orange">
-                        MATH <span class="text-void-orange">ARENA</span>
-                    </h2>
-                    
-                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">
-                        Step into the grand digital colosseum. Solve rapid-fire math equations to defeat rivals, claim territory, and rise as the calculation champion.
-                    </p>
+                    <h2 class="font-display font-black text-xl md:text-2xl tracking-tight mb-3 text-glow-orange">MATH <span class="text-void-orange">ARENA</span></h2>
+                    <p class="text-gray-400 text-xs mb-6 max-w-xs leading-relaxed">Step into the grand digital colosseum. Solve rapid-fire math equations to defeat rivals, claim territory, and rise as the champion.</p>
                 </div>
-
-                <!-- Launch Button CTA -->
                 <div class="relative group z-10 w-full mt-auto">
                     <div class="absolute -inset-1 bg-gradient-to-r from-void-orange to-void-purple rounded-xl blur opacity-60 group-hover:opacity-100 transition duration-300"></div>
-                    <a href="https://hijdinihihdihidhidh.github.io/Marena/" target="_blank" rel="noopener noreferrer" class="relative w-full py-3 bg-void-deep border border-void-orange/40 hover:border-void-orange text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
+                    <button data-url="https://hijdinihihdihidhidh.github.io/Marena/" class="play-btn relative w-full py-3 bg-void-deep border border-void-orange/40 hover:border-void-orange text-white rounded-xl font-display font-bold text-xs tracking-widest flex items-center justify-center space-x-2 transition duration-300">
                         <span>PLAY ARENA</span>
                         <i class="fa-solid fa-square-arrow-up-right text-void-orange text-xs group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
 
         </div>
 
-        <!-- Suggest a Game Box -->
+        <!-- TITLE PORTAL PANEL -->
+        <section class="w-full max-w-6xl bg-void-deep/60 border border-white/10 rounded-3xl p-6 md:p-8 backdrop-blur-lg shadow-2xl mb-12 relative overflow-hidden">
+            <div class="absolute -top-32 -right-32 w-64 h-64 bg-void-gold/5 rounded-full filter blur-2xl pointer-events-none"></div>
+            
+            <div class="flex flex-col lg:flex-row gap-8 justify-between flex-grow w-full">
+                <!-- Shop -->
+                <div class="flex-1 space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h3 class="font-display font-black text-xl text-void-gold tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-store"></i> COSMIC TITLE SHOP
+                            </h3>
+                            <p class="text-xs text-gray-400">Rotates hourly. Unlock credentials that alter your background theme entirely.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="text-[10px] bg-void-deep border border-white/10 px-3 py-1.5 rounded-lg font-mono">
+                                Next Refresh: <span id="shopRefreshTimer" class="text-void-gold font-bold">--m --s</span>
+                            </div>
+                            <button id="rerollShopBtn" class="px-3 py-1.5 bg-void-indigo hover:bg-void-purple border border-void-purple/40 text-[10px] font-display font-black rounded-lg transition duration-200 tracking-wider">
+                                FREE REROLL <span id="rerollCooldownLabel" class="text-void-cyan ml-1"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="titleShopRow" class="grid grid-cols-1 sm:grid-cols-5 gap-3"></div>
+                </div>
+
+                <!-- Inventory -->
+                <div class="w-full lg:w-80 bg-void-indigo/20 border border-white/5 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-display font-bold text-sm text-void-cyan tracking-widest uppercase mb-1">
+                            <i class="fa-solid fa-briefcase"></i> TITLE BAG
+                        </h4>
+                        <p class="text-[10px] text-gray-400 mb-4">Equip your obtained credentials</p>
+                        <div id="titleInventoryDeck" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between text-xs">
+                        <span class="text-gray-500">Unlocks: <span id="unlockedCountText" class="text-void-gold font-bold">0/50</span></span>
+                        <button id="unequipTitleBtn" class="text-[10px] text-void-magenta hover:underline font-bold uppercase tracking-wider">Unequip</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Suggest Box -->
         <section id="suggest-box" class="w-full max-w-2xl bg-void-deep/50 border border-white/10 rounded-3xl p-8 backdrop-blur-md text-center shadow-lg relative overflow-hidden">
             <div class="absolute -right-20 -bottom-20 w-48 h-48 bg-void-magenta/5 rounded-full filter blur-xl"></div>
-            
             <h3 class="font-display font-extrabold text-xl text-void-cyan mb-2">
                 <i class="fa-solid fa-paper-plane mr-2 text-void-cyan"></i> SUGGESTION PORTAL
             </h3>
             <p class="text-xs text-gray-400 mb-6 leading-relaxed">
                 Have a great game idea or update feedback? Write it below to send it directly to the system curator at <span class="text-void-cyan font-mono">wongh128@beaconhill.edu.hk</span>.
             </p>
-            
             <form id="suggestionForm" class="space-y-4 text-left max-w-md mx-auto">
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Name</label>
-                    <input id="senderName" type="text" required placeholder="Pilot Callsign (e.g., StarRider)" class="w-full bg-void-deep/80 border border-white/10 focus:border-void-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition">
+                    <input id="senderName" type="text" required placeholder="Pilot Callsign" class="w-full bg-void-deep/80 border border-white/10 focus:border-void-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition">
                 </div>
-                
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Suggestion / Feedback</label>
-                    <textarea id="suggestionContent" required rows="4" placeholder="Describe your game idea or recommendations here..." class="w-full bg-void-deep/80 border border-white/10 focus:border-void-magenta rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition resize-none"></textarea>
+                    <textarea id="suggestionContent" required rows="4" placeholder="Describe your game idea here..." class="w-full bg-void-deep/80 border border-white/10 focus:border-void-magenta rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition resize-none"></textarea>
                 </div>
-
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-void-indigo to-void-purple hover:from-void-purple hover:to-void-magenta rounded-xl font-display font-bold text-sm tracking-wider uppercase transition duration-300 flex items-center justify-center gap-2">
                     Send to Curator <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
                 </button>
             </form>
 
-            <!-- Manual Fallback Panel (hidden initially, displays if needed) -->
             <div id="manualFallbackBox" class="mt-6 p-4 bg-void-deep/90 border border-void-magenta/30 rounded-2xl hidden text-left max-w-md mx-auto animate-fade-in">
                 <p class="text-xs text-void-magenta font-bold mb-1"><i class="fa-solid fa-circle-info"></i> Didn't open your mail app automatically?</p>
                 <p class="text-[11px] text-gray-400 mb-3">Copy the pre-made text below and email it directly to <strong class="text-void-cyan">wongh128@beaconhill.edu.hk</strong>:</p>
@@ -343,20 +409,8 @@
             </div>
         </section>
 
-        <!-- Custom Notification Toast -->
-        <div id="toast" class="fixed bottom-6 right-6 z-50 bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm">
-            <div class="w-8 h-8 rounded-full bg-void-cyan/10 flex items-center justify-center text-void-cyan">
-                <i class="fa-solid fa-circle-check" id="toastIcon"></i>
-            </div>
-            <div>
-                <p class="text-sm font-bold" id="toastTitle">Success</p>
-                <p class="text-xs text-gray-400" id="toastMsg">Action recorded successfully.</p>
-            </div>
-        </div>
-
     </main>
 
-    <!-- Aesthetic Footer -->
     <footer class="relative z-10 border-t border-white/5 bg-void-deep/60 backdrop-blur-md py-8 mt-12 w-full">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-4">
             <div>
@@ -368,90 +422,914 @@
                 <a href="https://hijdinihihdihidhidh.github.io/mslice/" target="_blank" class="text-gray-500 hover:text-void-magenta transition">Math Blade</a>
                 <a href="https://hijdinihihdihidhidh.github.io/Mslime/" target="_blank" class="text-gray-500 hover:text-void-green transition">Cyber Slime Lab</a>
                 <a href="https://hijdinihihdihidhidh.github.io/Marena/" target="_blank" class="text-gray-500 hover:text-void-orange transition">Math Arena</a>
-                <a href="#suggest-box" class="text-gray-500 hover:text-void-cyan transition">Send Suggestion</a>
             </div>
         </div>
     </footer>
 
-    <!-- Interactive Background, Sound, and Submission Logic JS -->
+    <!-- MODALS PLACED OUTSIDE MAIN CONTAINER TO ENSURE 100% FULLSCREEN COVERAGE -->
+
+    <!-- Custom Notification Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[110] bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm">
+        <div class="w-8 h-8 rounded-full bg-void-cyan/10 flex items-center justify-center text-void-cyan flex-shrink-0">
+            <i class="fa-solid fa-circle-check" id="toastIcon"></i>
+        </div>
+        <div>
+            <p class="text-sm font-bold" id="toastTitle">Success</p>
+            <p class="text-xs text-gray-400" id="toastMsg">Action recorded successfully.</p>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN IMMERSIVE HIGH-TECH LOADING TERMINAL MODAL -->
+    <div id="arcadeLoadingModal" class="fixed inset-0 z-[100] bg-void-deep/98 flex flex-col items-center justify-center hidden p-4 sm:p-8 overflow-y-auto">
+        <div class="max-w-xl w-full text-center flex flex-col bg-black/40 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-xl relative shadow-2xl my-auto">
+            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-void-cyan/20 blur-xl"></div>
+            
+            <div class="space-y-2 mb-6 flex-shrink-0">
+                <i class="fa-solid fa-microchip text-3xl sm:text-4xl text-void-cyan animate-pulse"></i>
+                <h3 class="font-display font-black text-xl sm:text-2xl tracking-widest text-glow text-void-cyan">SYNCING CHANNELS</h3>
+                <p class="text-[10px] sm:text-xs text-gray-400">Please stand by while alignment nodes synchronize...</p>
+            </div>
+
+            <!-- Dial Progress Ring -->
+            <div class="relative w-28 h-28 sm:w-36 sm:h-36 mx-auto flex items-center justify-center mb-6 flex-shrink-0">
+                <div class="absolute inset-0 rounded-full border-4 border-white/5"></div>
+                <svg class="absolute w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="transparent" stroke="#00f3ff" stroke-width="4" stroke-dasharray="283" id="loadingCircleBar" stroke-dashoffset="0" transition="stroke-dashoffset 1s linear"/>
+                </svg>
+                <span id="loadingTimeText" class="font-display font-black text-xl sm:text-2xl tracking-wider text-white">30s</span>
+            </div>
+
+            <!-- Terminal Realtime Logs -->
+            <div class="font-mono text-[10px] sm:text-[11px] text-gray-400 bg-void-deep/90 border border-white/10 rounded-xl p-3 sm:p-4 space-y-1 h-20 sm:h-24 overflow-hidden text-left mb-6 flex-shrink-0">
+                <div class="text-void-cyan">&gt; INITIALIZING VIRTUAL COMPILER...</div>
+                <div id="loadingTerminalLog1" class="text-gray-500">&gt; Allocating emulator assets...</div>
+                <div id="loadingTerminalLog2" class="text-gray-500">&gt; Bypassing latency registers...</div>
+            </div>
+
+            <!-- Purchase booster container -->
+            <div id="loadingActionContainer" class="pt-4 border-t border-white/5 flex-shrink-0">
+                <p class="text-[9px] sm:text-[10px] text-gray-500 mb-2">Accelerate compilation by feeding local power cells</p>
+                <button id="skipLoadingBtn" class="w-full py-3 bg-gradient-to-r from-void-gold to-yellow-500 hover:from-yellow-400 hover:to-amber-500 text-void-deep font-display font-black text-[10px] sm:text-xs rounded-xl transition duration-300 uppercase tracking-widest flex items-center justify-center gap-2 shadow-neon-gold">
+                    <i class="fa-solid fa-bolt"></i> Boost Load Speed (-10s) <span class="bg-void-deep/20 px-2 py-0.5 rounded text-[8px] sm:text-[9px]">-50 Orbies</span>
+                </button>
+            </div>
+
+            <!-- Launch Ready Mode Container -->
+            <div id="launchReadyContainer" class="hidden pt-4 border-t border-white/5 flex-shrink-0">
+                <button id="finalLaunchBtn" class="w-full py-4 bg-gradient-to-r from-void-green to-emerald-500 hover:from-emerald-400 hover:to-green-500 text-void-deep font-display font-black text-[11px] sm:text-sm rounded-xl transition duration-300 uppercase tracking-widest flex items-center justify-center gap-2 shadow-neon-green">
+                    <i class="fa-solid fa-rocket"></i> ENTER PORTAL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN HIGH-TECH ACCESS DECRYPTING CUTSCENE MODAL -->
+    <div id="cutsceneOverlay" class="fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-500">
+        <div id="cutsceneRingOuter" class="absolute w-72 h-72 md:w-96 md:h-96 rounded-full border-2 border-dashed border-void-cyan/20 animate-[spin_25s_linear_infinite] scale-90"></div>
+        <div id="cutsceneRingInner" class="absolute w-60 h-60 md:w-80 md:h-80 rounded-full border border-void-purple/30 animate-[spin_12s_linear_infinite_reverse] scale-95"></div>
+        <div id="portalCoreAnomaly" class="absolute w-28 h-28 rounded-full bg-gradient-to-tr from-void-cyan via-void-purple to-void-magenta opacity-0 scale-50 blur-xl transition-all duration-1000"></div>
+        <div class="relative z-10 text-center px-6 max-w-md w-full space-y-8">
+            <div class="space-y-2">
+                <p id="cutsceneGamepassTag" class="text-[10px] font-display font-bold tracking-widest text-void-gold bg-void-gold/10 border border-void-gold/30 px-3 py-1 rounded-full uppercase inline-block animate-pulse"></p>
+                <h2 id="cutsceneHeader" class="font-display font-black text-3xl md:text-5xl tracking-widest text-glow uppercase">DECRYPTING</h2>
+            </div>
+            <div class="w-full h-2 bg-white/5 rounded-full border border-white/10 overflow-hidden relative shadow-[inset_0_0_8px_rgba(255,255,255,0.05)]">
+                <div id="cutsceneProgress" class="h-full bg-gradient-to-r from-void-cyan via-void-magenta to-void-green w-0 transition-all duration-300"></div>
+            </div>
+            <div class="font-mono text-[11px] md:text-xs text-gray-400 bg-void-deep/80 border border-white/5 rounded-xl p-4 shadow-2xl space-y-1 h-24 overflow-hidden text-left relative">
+                <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-void-deep/90 pointer-events-none"></div>
+                <div class="text-void-cyan">&gt; INITIALIZING PORTAL SEQUENCE...</div>
+                <div id="statusLogLine1" class="text-gray-500">&gt; awaiting telemetry...</div>
+                <div id="statusLogLine2" class="text-gray-500">&gt; awaiting network packets...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COLLECTIBLE TITLE SPIN-WHEEL ARPEGGIO CUTSCENE -->
+    <div id="spinnerCutsceneOverlay" class="fixed inset-0 z-[100] bg-black/98 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div id="spinnerBacklight" class="absolute w-80 h-80 rounded-full filter blur-3xl opacity-30 transition-all duration-700"></div>
+        <div class="relative z-10 text-center space-y-6 max-w-sm w-full p-8 border border-white/10 bg-void-deep/80 rounded-3xl backdrop-blur-md shadow-2xl">
+            <span id="spinnerOverlayTag" class="text-[9px] font-display font-black tracking-widest px-3 py-1 rounded-full uppercase border">SPINNING</span>
+            <div class="h-16 overflow-hidden relative border-y border-white/10 flex items-center justify-center">
+                <div id="spinnerWheelContainer" class="text-xl md:text-2xl font-display font-black tracking-widest text-glow uppercase absolute flex flex-col space-y-4 transition-all duration-100 ease-out">
+                    <div>SPINNING...</div>
+                </div>
+            </div>
+            <p id="spinnerDescription" class="text-xs text-gray-400 font-sans">Connecting with portal mainframe...</p>
+        </div>
+    </div>
+
+    <!-- Unified Sequential JavaScript Block -->
     <script>
-        // ----------------- SUGGESTION EMAIL DISPATCH -----------------
+        // =========================================================================
+        // 1. GLOBAL VARIABLES & STATE STORAGE (Top level)
+        // =========================================================================
+        let orbies = parseInt(localStorage.getItem('void_orbies') || '0');
+        let totalOrbyPoints = parseInt(localStorage.getItem('void_total_orby_points') || '0');
+        let unlockedOG = localStorage.getItem('void_gamepass_og') === 'true';
+        let unlockedEA = localStorage.getItem('void_gamepass_ea') === 'true';
+        
+        let unlockedTitles = JSON.parse(localStorage.getItem('void_unlocked_titles') || '[]');
+        let activeTitleId = localStorage.getItem('void_active_title') || '';
+        let lastShopRefresh = parseInt(localStorage.getItem('void_last_shop_refresh') || '0');
+        let lastRerollTime = parseInt(localStorage.getItem('void_last_reroll_time') || '0');
+        let activeShopTitles = JSON.parse(localStorage.getItem('void_shop_titles') || '[]');
+
+        let doubleMultiplierActive = false;
+        let multiplierTimerId = null;
+        let activeLoadingTimer = null;
+        let activeLoadDurationRemaining = 30; 
+        let currentRedirectUrl = "";
+        
+        let particles = [];
+        let mouse = { x: null, y: null, radius: 150 };
+        let currentThemeRarity = 'COMMON';
+
+        let audioCtx = null;
+        let filterNode = null;
+        let gainNode = null;
+        let soundOn = false;
+
+        // =========================================================================
+        // 2. CONFIGURATIONS & POOLS
+        // =========================================================================
+        const TITLE_RARITIES = {
+            COMMON: { label: "Common", cost: 30, color: "gray-400", border: "border-gray-500/30", bg: "bg-gray-500/10", textGlow: "text-white" },
+            UNCOMMON: { label: "Uncommon", cost: 50, color: "green-400", border: "border-green-500/30", bg: "bg-green-500/10", textGlow: "text-glow-green" },
+            RARE: { label: "Rare", cost: 70, color: "blue-400", border: "border-blue-500/30", bg: "bg-blue-500/10", textGlow: "text-glow" },
+            SUPER_RARE: { label: "Super Rare", cost: 100, color: "cyan-300", border: "border-cyan-400/30", bg: "bg-cyan-400/10", textGlow: "text-glow" },
+            EPIC: { label: "Epic", cost: 120, color: "purple-400", border: "border-purple-500/30", bg: "bg-purple-500/10", textGlow: "text-glow-magenta" },
+            MYTHIC: { label: "Mythic", cost: 150, color: "void-magenta", border: "border-void-magenta/30", bg: "bg-void-magenta/10", textGlow: "text-glow-magenta" },
+            LEGENDARY: { label: "Legendary", cost: 175, color: "void-orange", border: "border-void-orange/30", bg: "bg-void-orange/10", textGlow: "text-glow-orange" },
+            OG: { label: "OG", cost: 250, color: "void-cyan", border: "border-void-cyan/30", bg: "bg-void-cyan/10", textGlow: "text-glow" },
+            DIVINE: { label: "Divine", cost: 300, color: "void-gold", border: "border-void-gold/30", bg: "bg-void-gold/10", textGlow: "text-glow-gold" },
+            "6W": { label: "6W", cost: 500, color: "pink-400", border: "border-pink-500/30", bg: "bg-pink-500/10", textGlow: "text-glow-rainbow" }
+        };
+
+        const TITLE_POOL = [
+            { id: "cadet", name: "CADET", rarity: "COMMON" },
+            { id: "novice", name: "NOVICE", rarity: "COMMON" },
+            { id: "stardust", name: "STAR DUST", rarity: "COMMON" },
+            { id: "pathfinder", name: "PATH FINDER", rarity: "COMMON" },
+            { id: "gridwalker", name: "GRID WALKER", rarity: "COMMON" },
+            { id: "voyager", name: "VOYAGER", rarity: "UNCOMMON" },
+            { id: "spark", name: "SPARK", rarity: "UNCOMMON" },
+            { id: "nodeleaper", name: "NODE LEAPER", rarity: "UNCOMMON" },
+            { id: "vector", name: "VECTOR", rarity: "UNCOMMON" },
+            { id: "pulse", name: "PULSE", rarity: "UNCOMMON" },
+            { id: "riftglider", name: "RIFT GLIDER", rarity: "RARE" },
+            { id: "cosmoskid", name: "COSMOS KID", rarity: "RARE" },
+            { id: "pixelrunner", name: "PIXEL RUNNER", rarity: "RARE" },
+            { id: "cyberscout", name: "CYBER SCOUT", rarity: "RARE" },
+            { id: "matrix", name: "MATRIX", rarity: "RARE" },
+            { id: "velocity", name: "VELOCITY", rarity: "SUPER_RARE" },
+            { id: "sonicjump", name: "SONIC JUMP", rarity: "SUPER_RARE" },
+            { id: "asteroidace", name: "ASTEROID ACE", rarity: "SUPER_RARE" },
+            { id: "nebula", name: "NEBULA", rarity: "SUPER_RARE" },
+            { id: "prism", name: "PRISM", rarity: "SUPER_RARE" },
+            { id: "starlord", name: "STAR LORD", rarity: "EPIC" },
+            { id: "quantumking", name: "QUANTUM KING", rarity: "EPIC" },
+            { id: "techtitan", name: "TECH TITAN", rarity: "EPIC" },
+            { id: "glitchhunter", name: "GLITCH HUNTER", rarity: "EPIC" },
+            { id: "overdrive", name: "OVERDRIVE", rarity: "EPIC" },
+            { id: "supernova", name: "SUPERNOVA", rarity: "MYTHIC" },
+            { id: "chronomage", name: "CHRONO MAGE", rarity: "MYTHIC" },
+            { id: "voidweaver", name: "VOID WEAVER", rarity: "MYTHIC" },
+            { id: "gravitylord", name: "GRAVITY LORD", rarity: "MYTHIC" },
+            { id: "eclipse", name: "ECLIPSE", rarity: "MYTHIC" },
+            { id: "phoenix", name: "PHOENIX", rarity: "LEGENDARY" },
+            { id: "starshifter", name: "STAR SHIFTER", rarity: "LEGENDARY" },
+            { id: "dimensionlord", name: "DIMENSION LORD", rarity: "LEGENDARY" },
+            { id: "apexjumper", name: "APEX JUMPER", rarity: "LEGENDARY" },
+            { id: "infinity", name: "INFINITY", rarity: "LEGENDARY" },
+            { id: "alphapilot", name: "ALPHA PILOT", rarity: "OG" },
+            { id: "oldschool", name: "OLD SCHOOL", rarity: "OG" },
+            { id: "retrolegend", name: "RETRO LEGEND", rarity: "OG" },
+            { id: "firstwave", name: "FIRST WAVE", rarity: "OG" },
+            { id: "classic", name: "CLASSIC", rarity: "OG" },
+            { id: "celestial", name: "CELESTIAL", rarity: "DIVINE" },
+            { id: "cosmossage", name: "COSMOS SAGE", rarity: "DIVINE" },
+            { id: "archon", name: "ARCHON", rarity: "DIVINE" },
+            { id: "stellardeity", name: "STELLAR DEITY", rarity: "DIVINE" },
+            { id: "ethersovereign", name: "ETHER SOVEREIGN", rarity: "DIVINE" },
+            { id: "ultralegend", name: "ULTRA LEGEND", rarity: "6W" },
+            { id: "6wchampion", name: "6W CHAMPION", rarity: "6W" },
+            { id: "matrixweaver", name: "MATRIX WEAVER", rarity: "6W" },
+            { id: "omnipotent", name: "OMNIPOTENT", rarity: "6W" },
+            { id: "grandmaster", name: "GRANDMASTER", rarity: "6W" }
+        ];
+
+        const terminalLogQuotes = [
+            "Syncing arithmetic matrices...",
+            "Expanding algebraic boundary gates...",
+            "Connecting logic pipelines with rift channels...",
+            "Overclocking quantum processing blocks...",
+            "Decoupling secondary feedback sensors...",
+            "Warp alignment completed successfully."
+        ];
+
+        // =========================================================================
+        // 3. DOM ELEMENT REFERENCES
+        // =========================================================================
+        const orbiesCountEl = document.getElementById('orbiesCount');
+        const lockVoidJump = document.getElementById('lockOverlayVoidJump');
+        const lockCyberSlime = document.getElementById('lockOverlayCyberSlime');
+        const lockMathArena = document.getElementById('lockOverlayMathArena');
+        const unlockOGBtn = document.getElementById('unlockOGBtn');
+        const unlockEABtns = document.querySelectorAll('.unlockEABtn');
+        const specialOrbTrigger = document.getElementById('specialOrbTrigger');
+        const orbFieldContainer = document.getElementById('orbFieldContainer');
+        const rainbowMultiplierAlert = document.getElementById('rainbowMultiplierAlert');
+        const multiplierCountdown = document.getElementById('multiplierCountdown');
+        
+        const canvas = document.getElementById('voidBg');
+        const ctx = canvas.getContext('2d');
+        const themeBgGlow = document.getElementById('themeBgGlow');
+        
+        const shopRefreshTimerEl = document.getElementById('shopRefreshTimer');
+        const rerollShopBtn = document.getElementById('rerollShopBtn');
+        const rerollCooldownLabel = document.getElementById('rerollCooldownLabel');
+        const titleShopRow = document.getElementById('titleShopRow');
+        const titleInventoryDeck = document.getElementById('titleInventoryDeck');
+        const equippedTitleBadge = document.getElementById('equippedTitleBadge');
+        const unequipTitleBtn = document.getElementById('unequipTitleBtn');
+        const unlockedCountText = document.getElementById('unlockedCountText');
+
+        const arcadeLoadingModal = document.getElementById('arcadeLoadingModal');
+        const loadingTimeText = document.getElementById('loadingTimeText');
+        const loadingCircleBar = document.getElementById('loadingCircleBar');
+        const skipLoadingBtn = document.getElementById('skipLoadingBtn');
+        const loadingTerminalLog1 = document.getElementById('loadingTerminalLog1');
+        const loadingTerminalLog2 = document.getElementById('loadingTerminalLog2');
+        const loadingActionContainer = document.getElementById('loadingActionContainer');
+        const launchReadyContainer = document.getElementById('launchReadyContainer');
+        const finalLaunchBtn = document.getElementById('finalLaunchBtn');
+
+        const cutsceneOverlay = document.getElementById('cutsceneOverlay');
+        const cutsceneProgress = document.getElementById('cutsceneProgress');
+        const cutsceneHeader = document.getElementById('cutsceneHeader');
+        const cutsceneGamepassTag = document.getElementById('cutsceneGamepassTag');
+        const portalCoreAnomaly = document.getElementById('portalCoreAnomaly');
+        const statusLogLine1 = document.getElementById('statusLogLine1');
+        const statusLogLine2 = document.getElementById('statusLogLine2');
+        const cutsceneRingOuter = document.getElementById('cutsceneRingOuter');
+        const cutsceneRingInner = document.getElementById('cutsceneRingInner');
+
+        const spinnerOverlay = document.getElementById('spinnerCutsceneOverlay');
+        const spinnerBacklight = document.getElementById('spinnerBacklight');
+        const spinnerWheelContainer = document.getElementById('spinnerWheelContainer');
+        const spinnerOverlayTag = document.getElementById('spinnerOverlayTag');
+        const spinnerDescription = document.getElementById('spinnerDescription');
+
         const suggestionForm = document.getElementById('suggestionForm');
         const senderNameInput = document.getElementById('senderName');
         const suggestionContentInput = document.getElementById('suggestionContent');
-        
         const manualFallbackBox = document.getElementById('manualFallbackBox');
         const fallbackCopyText = document.getElementById('fallbackCopyText');
         const copyFallbackBtn = document.getElementById('copyFallbackBtn');
 
-        suggestionForm.addEventListener('submit', (e) => {
-            e.preventDefault();
+        const synthToggle = document.getElementById('synthToggle');
+        const audioIcon = document.getElementById('audioIcon');
 
-            const name = senderNameInput.value.trim();
-            const text = suggestionContentInput.value.trim();
-            const curatorEmail = "wongh128@beaconhill.edu.hk";
-
-            if (name && text) {
-                // Construct parameters for email client
-                const subject = `Void Portal Suggestion from @${name}`;
-                const body = `Hi Curator,\n\nHere is a new suggestion submitted for Void Portal:\n\n"${text}"\n\nBest regards,\n${name}`;
-                const mailtoUrl = `mailto:${curatorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-
-                try {
-                    // programmatically trigger mailto link
-                    const dispatchLink = document.createElement('a');
-                    dispatchLink.href = mailtoUrl;
-                    dispatchLink.target = '_blank';
-                    document.body.appendChild(dispatchLink);
-                    dispatchLink.click();
-                    document.body.removeChild(dispatchLink);
-
-                    showToast("Opening Mail Client ✉️", "Opened your mail client to send to wongh128@beaconhill.edu.hk.");
-                } catch (err) {
-                    console.warn("Direct dispatch blocked, triggering fallback template.");
-                }
-
-                // Populate and reveal the fallback copy-paste section
-                fallbackCopyText.value = `To: ${curatorEmail}\nSubject: ${subject}\n\n${body}`;
-                manualFallbackBox.classList.remove('hidden');
-                manualFallbackBox.scrollIntoView({ behavior: 'smooth' });
-            }
-        });
-
-        // Copy fallback helper action
-        copyFallbackBtn.addEventListener('click', () => {
-            fallbackCopyText.select();
-            document.execCommand('copy');
-            showToast("Copied to Clipboard 📋", "You can now paste the text into your favorite mail service!");
-        });
-
-
-        // ----------------- BACKGROUND ANIMATION -----------------
-        const canvas = document.getElementById('voidBg');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let mouse = { x: null, y: null, radius: 150 };
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = document.documentElement.scrollHeight;
+        // =========================================================================
+        // 4. UTILITY & AUDIO FUNCTIONS
+        // =========================================================================
+        function showToast(title, message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').innerText = title;
+            document.getElementById('toastMsg').innerText = message;
+            
+            toast.className = 'fixed bottom-6 right-6 z-[110] bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform transition-all duration-300 flex items-center space-x-3 max-w-sm opacity-100 translate-y-0';
+            
+            setTimeout(() => {
+                toast.className = 'fixed bottom-6 right-6 z-[110] bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm';
+            }, 4000);
         }
 
+        function playClickSFX(isSpecial = false) {
+            if (!soundOn || !audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let oscGain = audioCtx.createGain();
+                osc.type = 'sine';
+                const baseFreq = isSpecial ? 523.25 : 880; 
+                osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+                if (isSpecial) {
+                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.4);
+                } else {
+                    osc.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.15);
+                }
+                oscGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                oscGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (isSpecial ? 0.4 : 0.15));
+                osc.connect(oscGain);
+                oscGain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + (isSpecial ? 0.5 : 0.2));
+            } catch(e) {}
+        }
+
+        function playWarpSweepSFX() {
+            if (!soundOn || !audioCtx) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let oscGain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 3.8);
+                oscGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                oscGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 2.0);
+                oscGain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 3.8);
+                let warpFilter = audioCtx.createBiquadFilter();
+                warpFilter.type = 'lowpass';
+                warpFilter.frequency.setValueAtTime(200, audioCtx.currentTime);
+                warpFilter.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 3.8);
+                osc.connect(warpFilter);
+                warpFilter.connect(oscGain);
+                oscGain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 3.9);
+            } catch(e) {}
+        }
+
+        function playFinalBurstSFX() {
+            if (!soundOn || !audioCtx) return;
+            try {
+                const notes = [261.63, 392.00, 523.25, 659.25, 783.99]; 
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        let osc = audioCtx.createOscillator();
+                        let oscGain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.8);
+                        oscGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                        oscGain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 1.2);
+                        let burstFilter = audioCtx.createBiquadFilter();
+                        burstFilter.type = 'peaking';
+                        burstFilter.frequency.setValueAtTime(600, audioCtx.currentTime);
+                        osc.connect(burstFilter);
+                        burstFilter.connect(oscGain);
+                        oscGain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 1.3);
+                    }, idx * 60);
+                });
+            } catch(e) {}
+        }
+
+        function playUnlockSFX() {
+            if (!soundOn || !audioCtx) return;
+            try {
+                const notes = [523.25, 659.25, 783.99, 1046.50]; 
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        let osc = audioCtx.createOscillator();
+                        let oscGain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        oscGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                        oscGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                        osc.connect(oscGain);
+                        oscGain.connect(audioCtx.destination);
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.45);
+                    }, idx * 120);
+                });
+            } catch(e) {}
+        }
+
+        function startSynth() {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                filterNode = audioCtx.createBiquadFilter();
+                filterNode.type = 'lowpass';
+                filterNode.frequency.setValueAtTime(300, audioCtx.currentTime);
+                filterNode.Q.setValueAtTime(5, audioCtx.currentTime);
+                gainNode = audioCtx.createGain();
+                gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                const createVoice = (freq, detune) => {
+                    let osc = audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    osc.detune.setValueAtTime(detune, audioCtx.currentTime);
+                    osc.connect(filterNode);
+                    osc.start();
+                    return osc;
+                };
+                createVoice(55, -10);
+                createVoice(110, 10);
+                let lfo = audioCtx.createOscillator();
+                lfo.frequency.setValueAtTime(0.1, audioCtx.currentTime);
+                let lfoGain = audioCtx.createGain();
+                lfoGain.gain.setValueAtTime(150, audioCtx.currentTime);
+                lfo.connect(lfoGain);
+                lfoGain.connect(filterNode.frequency);
+                lfo.start();
+                filterNode.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                filterNode.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 3);
+            } catch (err) {
+                console.warn("Audio Context could not initialize.");
+            }
+        }
+
+        // =========================================================================
+        // 5. CORE LOGIC FUNCTIONS
+        // =========================================================================
+        function updateOrbiesDisplay() {
+            orbiesCountEl.textContent = orbies;
+            localStorage.setItem('void_orbies', orbies);
+            localStorage.setItem('void_total_orby_points', totalOrbyPoints);
+        }
+
+        function checkGamepassLocks() {
+            if (unlockedOG) {
+                if (lockVoidJump) lockVoidJump.classList.add('hidden');
+            } else {
+                if (lockVoidJump) lockVoidJump.classList.remove('hidden');
+            }
+
+            if (unlockedEA) {
+                if (lockCyberSlime) lockCyberSlime.classList.add('hidden');
+                if (lockMathArena) lockMathArena.classList.add('hidden');
+            } else {
+                if (lockCyberSlime) lockCyberSlime.classList.remove('hidden');
+                if (lockMathArena) lockMathArena.classList.remove('hidden');
+            }
+        }
+
+        function triggerUnlockCutscene(titleText, themeColor, onFinished) {
+            cutsceneGamepassTag.textContent = titleText;
+            cutsceneGamepassTag.className = `text-[10px] font-display font-bold tracking-widest text-${themeColor} bg-${themeColor}/10 border border-${themeColor}/30 px-3 py-1 rounded-full uppercase inline-block animate-pulse`;
+            cutsceneHeader.className = `font-display font-black text-3xl md:text-5xl tracking-widest text-glow uppercase text-${themeColor}`;
+            cutsceneProgress.className = `h-full bg-gradient-to-r from-void-cyan via-${themeColor} to-void-green w-0 transition-all duration-300`;
+            cutsceneRingOuter.className = `absolute w-72 h-72 md:w-96 md:h-96 rounded-full border-2 border-dashed border-${themeColor}/20 animate-[spin_25s_linear_infinite] scale-90`;
+            cutsceneRingInner.className = `absolute w-60 h-60 md:w-80 md:h-80 rounded-full border border-void-purple/30 animate-[spin_12s_linear_infinite_reverse] scale-95`;
+            portalCoreAnomaly.className = `absolute w-28 h-28 rounded-full bg-gradient-to-tr from-void-cyan via-void-purple to-${themeColor} opacity-0 scale-50 blur-xl transition-all duration-1000`;
+
+            cutsceneOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                cutsceneOverlay.classList.remove('opacity-0');
+                cutsceneOverlay.classList.add('opacity-100');
+            }, 10);
+
+            playWarpSweepSFX();
+
+            let progress = 0;
+            cutsceneProgress.style.width = `0%`;
+            statusLogLine1.textContent = `> STABILIZING ANOMALOUS CHANNELS...`;
+            statusLogLine1.className = `text-${themeColor}/80`;
+            statusLogLine2.textContent = `> awaiting clearance...`;
+
+            setTimeout(() => {
+                progress = 25;
+                cutsceneProgress.style.width = `${progress}%`;
+                statusLogLine1.textContent = `> COMPACTING QUANTUM ALGEBRAIC FIELD...`;
+                statusLogLine2.textContent = `> bypass credentials confirmed.`;
+                statusLogLine2.className = "text-white";
+                portalCoreAnomaly.classList.remove('scale-50');
+                portalCoreAnomaly.classList.add('scale-100', 'opacity-30');
+            }, 1000);
+
+            setTimeout(() => {
+                progress = 65;
+                cutsceneProgress.style.width = `${progress}%`;
+                statusLogLine1.textContent = `> BROADCASTING RIFT GATEWAY ACCESS VECTORS...`;
+                statusLogLine2.textContent = `> handshaking server endpoints...`;
+                portalCoreAnomaly.classList.remove('opacity-30');
+                portalCoreAnomaly.classList.add('opacity-70', 'blur-2xl');
+            }, 2300);
+
+            setTimeout(() => {
+                progress = 100;
+                cutsceneProgress.style.width = `${progress}%`;
+                statusLogLine1.textContent = `> TRANSMISSION PATHWAY STABILIZED SECURELY!`;
+                statusLogLine2.textContent = `> ALL SYSTEMS INTEGRATED. UNLOCK SUCCESSFUL.`;
+                statusLogLine2.className = "text-void-green";
+                portalCoreAnomaly.classList.add('scale-150', 'opacity-100');
+                playFinalBurstSFX();
+            }, 3800);
+
+            setTimeout(() => {
+                cutsceneOverlay.classList.remove('opacity-100');
+                cutsceneOverlay.classList.add('opacity-0');
+                setTimeout(() => {
+                    cutsceneOverlay.classList.add('hidden');
+                    onFinished();
+                }, 500);
+            }, 5000);
+        }
+
+        function startRainbowEvent() {
+            if (doubleMultiplierActive) return; 
+            doubleMultiplierActive = true;
+            rainbowMultiplierAlert.classList.remove('hidden');
+            showToast("Double Gain Event Active! 🌈", "Rainbow Multiplier Activated! All Orbies rewards are doubled for 30s!");
+
+            let timeRemaining = 30;
+            multiplierCountdown.textContent = `[${timeRemaining}s]`;
+
+            if (multiplierTimerId) clearInterval(multiplierTimerId);
+            multiplierTimerId = setInterval(() => {
+                timeRemaining--;
+                multiplierCountdown.textContent = `[${timeRemaining}s]`;
+                if (timeRemaining <= 0) {
+                    clearInterval(multiplierTimerId);
+                    doubleMultiplierActive = false;
+                    rainbowMultiplierAlert.classList.add('hidden');
+                    showToast("Event Finished", "Double Orby Multiplier mode has cooled down.");
+                }
+            }, 1000);
+        }
+
+        function spawnClickText(x, y, label) {
+            const txt = document.createElement('div');
+            txt.className = 'absolute font-display font-extrabold text-sm text-void-gold text-glow-gold z-[60] orb-pop-text select-none';
+            txt.style.left = `${x - 20}px`;
+            txt.style.top = `${y - 10}px`;
+            txt.textContent = label;
+            document.body.appendChild(txt);
+            setTimeout(() => txt.remove(), 1200);
+        }
+
+        function spawnOrb(value = 5, isSpecial = false, isRainbow = false) {
+            const orb = document.createElement('div');
+            if (isRainbow) {
+                orb.className = `absolute pointer-events-auto cursor-pointer rounded-full bg-gradient-to-tr from-red-500 via-green-400 to-blue-500 rainbow-orb-glow flex items-center justify-center z-50 transition-transform hover:scale-125 duration-200`;
+                orb.style.width = '35px';
+                orb.style.height = '35px';
+                orb.innerHTML = `<span class="text-[8px] font-display font-black text-white text-center select-none tracking-tight leading-none">2X</span>`;
+            } else {
+                orb.className = `absolute pointer-events-auto cursor-pointer rounded-full bg-gradient-to-tr from-void-gold via-white to-amber-300 gold-orb-glow flex items-center justify-center z-50 transition-transform hover:scale-125 duration-200`;
+                orb.style.width = isSpecial ? '50px' : '22px';
+                orb.style.height = isSpecial ? '50px' : '22px';
+                if (isSpecial) {
+                    orb.innerHTML = `<span class="text-[9px] font-display font-black text-void-deep text-center select-none tracking-tight leading-none">+100</span>`;
+                }
+            }
+
+            const startX = Math.random() * (window.innerWidth - 60);
+            const startY = Math.random() * (window.innerHeight - 60);
+            orb.style.left = `${startX}px`;
+            orb.style.top = `${startY}px`;
+
+            let speedX = (Math.random() - 0.5) * 1.5;
+            let speedY = (Math.random() - 0.5) * 1.5;
+            if (isSpecial) {
+                speedX = (Math.random() - 0.5) * 0.8;
+                speedY = (Math.random() - 0.5) * 0.8;
+            }
+
+            let posX = startX;
+            let posY = startY;
+
+            function move() {
+                if (!orb.parentNode) return;
+                posX += speedX;
+                posY += speedY;
+                if (posX <= 0 || posX >= window.innerWidth - 50) speedX *= -1;
+                if (posY <= 0 || posY >= window.innerHeight - 50) speedY *= -1;
+                orb.style.left = `${posX}px`;
+                orb.style.top = `${posY}px`;
+                requestAnimationFrame(move);
+            }
+            requestAnimationFrame(move);
+
+            orb.addEventListener('click', (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+
+                if (isRainbow) {
+                    startRainbowEvent();
+                    playClickSFX(true);
+                    orb.remove();
+                    return;
+                }
+
+                let calculatedYield = doubleMultiplierActive ? (value * 2) : value;
+                orbies += calculatedYield;
+                totalOrbyPoints += calculatedYield;
+                updateOrbiesDisplay();
+
+                spawnClickText(e.clientX, e.clientY, `+${calculatedYield} Orbies`);
+                playClickSFX(isSpecial);
+                orb.remove();
+            });
+
+            orbFieldContainer.appendChild(orb);
+
+            setTimeout(() => {
+                if (orb.parentNode) orb.remove();
+            }, 40000);
+        }
+
+        function triggerShopGeneration(force = false) {
+            const now = Date.now();
+            const oneHour = 60 * 60 * 1000;
+
+            if (force || activeShopTitles.length === 0 || (now - lastShopRefresh >= oneHour)) {
+                // Secure Fisher-Yates True Shuffle
+                let poolCopy = [...TITLE_POOL];
+                let shuffled = [];
+                while (shuffled.length < 5 && poolCopy.length > 0) {
+                    let randomIndex = Math.floor(Math.random() * poolCopy.length);
+                    shuffled.push(poolCopy.splice(randomIndex, 1)[0]);
+                }
+                
+                activeShopTitles = shuffled;
+                lastShopRefresh = now;
+                localStorage.setItem('void_shop_titles', JSON.stringify(activeShopTitles));
+                localStorage.setItem('void_last_shop_refresh', lastShopRefresh.toString());
+            }
+            renderShop();
+        }
+
+        function renderShop() {
+            titleShopRow.innerHTML = '';
+            activeShopTitles.forEach((title) => {
+                const config = TITLE_RARITIES[title.rarity];
+                const card = document.createElement('div');
+                const isOwned = unlockedTitles.includes(title.id);
+                
+                card.className = `p-4 border ${config.border} ${config.bg} rounded-2xl flex flex-col justify-between items-center text-center relative group overflow-hidden`;
+                card.innerHTML = `
+                    <div class="mb-3">
+                        <span class="text-[8px] font-display font-black tracking-widest text-${config.color} uppercase block mb-1">${config.label}</span>
+                        <h4 class="font-display font-black text-sm text-white ${config.textGlow}">${title.name}</h4>
+                    </div>
+                    <button data-id="${title.id}" class="buy-title-btn w-full py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-wider transition duration-300 ${
+                        isOwned ? 'bg-white/5 border border-white/10 text-gray-500 cursor-not-allowed' : `bg-${config.color}/10 hover:bg-${config.color} border border-${config.color}/40 text-white hover:text-void-deep shadow-lg hover:shadow-${config.color}/20`
+                    }">
+                        ${isOwned ? 'OWNED' : `${config.cost} ORB`}
+                    </button>
+                `;
+
+                if (!isOwned) {
+                    card.querySelector('.buy-title-btn').addEventListener('click', () => purchaseTitle(title));
+                }
+                titleShopRow.appendChild(card);
+            });
+        }
+
+        function purchaseTitle(title) {
+            const config = TITLE_RARITIES[title.rarity];
+            if (orbies < config.cost) {
+                showToast("Insufficient Orbies!", `Need ${config.cost - orbies} more Orbies to purchase: ${title.name}`);
+                return;
+            }
+
+            orbies -= config.cost;
+            updateOrbiesDisplay();
+
+            spinnerBacklight.className = `absolute w-80 h-80 rounded-full filter blur-3xl opacity-50 bg-${config.color} transition-all duration-700`;
+            spinnerOverlayTag.className = `text-[9px] font-display font-black tracking-widest px-3 py-1 rounded-full uppercase border border-${config.color}/40 text-${config.color}`;
+            spinnerOverlayTag.textContent = `${config.label} UNLOCK`;
+            spinnerDescription.textContent = `Aligning structural telemetry for @${title.name}...`;
+
+            spinnerOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                spinnerOverlay.classList.remove('opacity-0');
+                spinnerOverlay.classList.add('opacity-100');
+            }, 10);
+
+            let soundCycleCount = 0;
+            const shopTitlesPoolOfRarity = TITLE_POOL.filter(t => t.rarity === title.rarity);
+            let arpeggioInterval = setInterval(() => {
+                const randomItem = shopTitlesPoolOfRarity[Math.floor(Math.random() * shopTitlesPoolOfRarity.length)];
+                spinnerWheelContainer.innerHTML = `<div class="${config.textGlow}">${randomItem.name}</div>`;
+                playClickSFX(false);
+                soundCycleCount++;
+                if (soundCycleCount > 15) {
+                    clearInterval(arpeggioInterval);
+                    spinnerWheelContainer.innerHTML = `<div class="${config.textGlow} scale-110 transition-transform duration-500">${title.name}</div>`;
+                    playUnlockSFX();
+
+                    setTimeout(() => {
+                        spinnerOverlay.classList.remove('opacity-100');
+                        spinnerOverlay.classList.add('opacity-0');
+                        setTimeout(() => spinnerOverlay.classList.add('hidden'), 300);
+
+                        unlockedTitles.push(title.id);
+                        localStorage.setItem('void_unlocked_titles', JSON.stringify(unlockedTitles));
+                        
+                        activeTitleId = title.id;
+                        localStorage.setItem('void_active_title', activeTitleId);
+
+                        renderShop();
+                        renderInventory();
+                        showToast("Title Unlocked! 🏅", `You have equipped the title: @${title.name}`);
+                    }, 1800);
+                }
+            }, 100);
+        }
+
+        function renderInventory() {
+            titleInventoryDeck.innerHTML = '';
+            unlockedCountText.textContent = `${unlockedTitles.length}/${TITLE_POOL.length}`;
+
+            if (unlockedTitles.length === 0) {
+                titleInventoryDeck.innerHTML = `<p class="text-[10px] text-gray-500 italic text-center py-4">Collect titles in the shop to show off here.</p>`;
+                equippedTitleBadge.classList.add('hidden');
+                applyEquippedTitleTheme('COMMON');
+                return;
+            }
+
+            unlockedTitles.forEach((id) => {
+                const item = TITLE_POOL.find(t => t.id === id);
+                if (!item) return;
+
+                const config = TITLE_RARITIES[item.rarity];
+                const isActive = activeTitleId === id;
+                const pill = document.createElement('button');
+                
+                pill.className = `w-full p-2.5 rounded-xl text-left text-xs font-display font-bold border transition duration-200 flex items-center justify-between ${
+                    isActive ? `border-${config.color} bg-${config.color}/10 text-white` : 'border-white/5 bg-void-deep/40 text-gray-400 hover:border-white/20'
+                }`;
+
+                pill.innerHTML = `
+                    <span class="${config.textGlow}">@${item.name}</span>
+                    <span class="text-[8px] uppercase opacity-75">${isActive ? 'Active' : 'Equip'}</span>
+                `;
+
+                pill.addEventListener('click', () => {
+                    activeTitleId = id;
+                    localStorage.setItem('void_active_title', activeTitleId);
+                    renderInventory();
+                    showToast("Title Equipped! 🏅", `Display updated to: @${item.name}`);
+                });
+
+                titleInventoryDeck.appendChild(pill);
+            });
+
+            const currentActive = TITLE_POOL.find(t => t.id === activeTitleId);
+            if (currentActive) {
+                const config = TITLE_RARITIES[currentActive.rarity];
+                equippedTitleBadge.className = `flex items-center px-3 py-1.5 rounded-lg border border-${config.color}/30 bg-${config.color}/10 text-[10px] font-display font-black tracking-wide ${config.textGlow}`;
+                equippedTitleBadge.textContent = `@${currentActive.name}`;
+                equippedTitleBadge.classList.remove('hidden');
+                
+                applyEquippedTitleTheme(currentActive.rarity);
+            } else {
+                equippedTitleBadge.classList.add('hidden');
+                applyEquippedTitleTheme('COMMON');
+            }
+        }
+
+        function checkRerollTimer() {
+            const now = Date.now();
+            const cooldownDuration = 30 * 60 * 1000; // 30 minutes
+            const elapsed = now - lastRerollTime;
+            const remaining = cooldownDuration - elapsed;
+
+            if (lastRerollTime > 0 && remaining > 0) {
+                const minutes = Math.floor(remaining / 60000);
+                const seconds = Math.floor((remaining % 60000) / 1000);
+                rerollCooldownLabel.textContent = `[${minutes}m ${seconds}s]`;
+                rerollShopBtn.disabled = true;
+                
+                // Swap classes to disabled state safely
+                rerollShopBtn.classList.remove('bg-void-indigo', 'hover:bg-void-purple', 'text-void-cyan');
+                rerollShopBtn.classList.add('bg-void-deep/60', 'text-gray-500', 'cursor-not-allowed');
+            } else {
+                rerollCooldownLabel.textContent = "";
+                rerollShopBtn.disabled = false;
+                
+                // Swap classes to active state safely
+                rerollShopBtn.classList.remove('bg-void-deep/60', 'text-gray-500', 'cursor-not-allowed');
+                rerollShopBtn.classList.add('bg-void-indigo', 'hover:bg-void-purple', 'text-void-cyan');
+            }
+        }
+
+        function initiateGameLoading(url) {
+            currentRedirectUrl = url;
+            activeLoadDurationRemaining = 30;
+            
+            arcadeLoadingModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; 
+            
+            updateLoadingUI();
+            
+            if (activeLoadingTimer) clearInterval(activeLoadingTimer);
+            activeLoadingTimer = setInterval(() => {
+                activeLoadDurationRemaining--;
+                
+                if (activeLoadDurationRemaining % 4 === 0) {
+                    loadingTerminalLog1.textContent = `> ${terminalLogQuotes[Math.floor(Math.random() * terminalLogQuotes.length)]}`;
+                    loadingTerminalLog2.textContent = `> Latency variance bypass at: ${(Math.random() * 5).toFixed(2)}ms`;
+                }
+
+                if (activeLoadDurationRemaining <= 0) {
+                    completeLoadingRedirect();
+                } else {
+                    updateLoadingUI();
+                }
+            }, 1000);
+
+            showToast("Loading Sequence Online ⚙️", "Initializing secure connection buffers. Complete loading before launching.");
+        }
+
+        function updateLoadingUI() {
+            loadingTimeText.textContent = `${activeLoadDurationRemaining}s`;
+            const radius = 45;
+            const circumference = 2 * Math.PI * radius;
+            const offset = circumference - (activeLoadDurationRemaining / 30) * circumference;
+            loadingCircleBar.style.strokeDasharray = circumference;
+            loadingCircleBar.style.strokeDashoffset = offset;
+        }
+
+        function completeLoadingRedirect() {
+            clearInterval(activeLoadingTimer);
+            activeLoadingTimer = null;
+            
+            loadingTimeText.textContent = "OK";
+            loadingCircleBar.style.strokeDashoffset = 0;
+            loadingCircleBar.style.stroke = "#00ff66"; 
+
+            loadingTerminalLog1.textContent = "> COMPILATION COMPLETE.";
+            loadingTerminalLog2.textContent = "> GATEWAY OPEN. AWAITING PILOT.";
+            loadingTerminalLog1.classList.replace('text-gray-500', 'text-void-green');
+            loadingTerminalLog2.classList.replace('text-gray-500', 'text-white');
+            
+            loadingActionContainer.classList.add('hidden');
+            launchReadyContainer.classList.remove('hidden');
+            
+            playFinalBurstSFX();
+            showToast("Connection Stabilized! ✔", "Gateway open. Click ENTER PORTAL to launch.");
+        }
+
+        function applyEquippedTitleTheme(rarity) {
+            currentThemeRarity = rarity || 'COMMON';
+            
+            if (particles && particles.length > 0) {
+                particles.forEach(p => p.resetColorByTheme());
+            }
+
+            let glowGradient = 'radial-gradient(circle at center, rgba(128, 90, 213, 0.15) 0%, transparent 70%)';
+            switch(currentThemeRarity) {
+                case 'COMMON': glowGradient = 'radial-gradient(circle at center, rgba(74, 85, 104, 0.15) 0%, transparent 70%)'; break;
+                case 'UNCOMMON': glowGradient = 'radial-gradient(circle at center, rgba(56, 161, 105, 0.25) 0%, transparent 70%)'; break;
+                case 'RARE': glowGradient = 'radial-gradient(circle at center, rgba(49, 130, 206, 0.25) 0%, transparent 70%)'; break;
+                case 'SUPER_RARE': glowGradient = 'radial-gradient(circle at center, rgba(0, 243, 255, 0.25) 0%, transparent 70%)'; break;
+                case 'EPIC': glowGradient = 'radial-gradient(circle at center, rgba(128, 90, 213, 0.25) 0%, transparent 70%)'; break;
+                case 'MYTHIC': glowGradient = 'radial-gradient(circle at center, rgba(217, 17, 127, 0.25) 0%, transparent 70%)'; break;
+                case 'LEGENDARY': glowGradient = 'radial-gradient(circle at center, rgba(255, 102, 0, 0.25) 0%, transparent 70%)'; break;
+                case 'OG': glowGradient = 'radial-gradient(circle at center, rgba(0, 243, 255, 0.15) 0%, rgba(217, 17, 127, 0.15) 50%, transparent 70%)'; break;
+                case 'DIVINE': glowGradient = 'radial-gradient(circle at center, rgba(255, 183, 0, 0.3) 0%, transparent 70%)'; break;
+                case '6W': glowGradient = 'radial-gradient(circle at center, rgba(255, 255, 255, 0.2) 0%, transparent 70%)'; break;
+            }
+
+            themeBgGlow.style.background = glowGradient;
+            if (currentThemeRarity === '6W') {
+                themeBgGlow.style.animation = 'rainbowSpin 6s linear infinite';
+            } else {
+                themeBgGlow.style.animation = 'none';
+                themeBgGlow.style.filter = 'none';
+            }
+        }
+
+
+        // =========================================================================
+        // 6. CANVAS PARTICLE SYSTEM CLASS
+        // =========================================================================
         class Particle {
             constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
+                this.x = Math.random() * window.innerWidth;
+                this.y = Math.random() * document.documentElement.scrollHeight;
                 this.size = Math.random() * 2 + 0.5;
                 this.speedX = (Math.random() - 0.5) * 0.4;
                 this.speedY = (Math.random() - 0.5) * 0.4;
                 this.opacity = Math.random() * 0.5 + 0.2;
-                this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f';
+                this.resetColorByTheme();
+            }
+
+            resetColorByTheme() {
+                switch(currentThemeRarity) {
+                    case 'COMMON': this.color = Math.random() > 0.5 ? '#718096' : '#4a5568'; break;
+                    case 'UNCOMMON': this.color = Math.random() > 0.5 ? '#48bb78' : '#38a169'; break;
+                    case 'RARE': this.color = Math.random() > 0.5 ? '#4299e1' : '#3182ce'; break;
+                    case 'SUPER_RARE': this.color = Math.random() > 0.5 ? '#00f3ff' : '#00b4d8'; break;
+                    case 'EPIC': this.color = Math.random() > 0.5 ? '#9f7aea' : '#805ad5'; break;
+                    case 'MYTHIC': this.color = Math.random() > 0.5 ? '#d9117f' : '#b80f6c'; break;
+                    case 'LEGENDARY': this.color = Math.random() > 0.5 ? '#ff6600' : '#dd5500'; break;
+                    case 'OG': this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f'; break;
+                    case 'DIVINE': this.color = Math.random() > 0.5 ? '#ffb700' : '#dd9900'; break;
+                    case '6W':
+                        const colors = ['#ff0055', '#00f3ff', '#00ff66', '#ffb700', '#9f7aea'];
+                        this.color = colors[Math.floor(Math.random() * colors.length)];
+                        break;
+                    default:
+                        this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f';
+                }
             }
 
             draw() {
                 ctx.save();
                 ctx.globalAlpha = this.opacity;
                 ctx.fillStyle = this.color;
+                if (currentThemeRarity === 'DIVINE' || currentThemeRarity === '6W') {
+                    ctx.shadowBlur = 5;
+                    ctx.shadowColor = this.color;
+                }
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
@@ -486,6 +1364,11 @@
             }
         }
 
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = document.documentElement.scrollHeight;
+        }
+
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             particles.forEach(p => {
@@ -495,9 +1378,153 @@
             requestAnimationFrame(animate);
         }
 
-        resizeCanvas();
-        initParticles();
-        animate();
+        // =========================================================================
+        // 7. EVENT LISTENERS
+        // =========================================================================
+        document.getElementById('unlockOGBtn').addEventListener('click', () => {
+            if (orbies >= 150) { 
+                orbies -= 150;
+                updateOrbiesDisplay();
+                triggerUnlockCutscene("O.G. Status", "void-cyan", () => {
+                    unlockedOG = true;
+                    localStorage.setItem('void_gamepass_og', 'true');
+                    checkGamepassLocks();
+                    showToast("O.G. Status Unlocked! 🚀", "Void Jump portal is permanently accessible now.");
+                    playUnlockSFX();
+                });
+            } else {
+                showToast("Insufficient Orbies!", "Need " + (150 - orbies) + " more Orbies. Catch floating gold anomalies in the background!");
+            }
+        });
+
+        document.querySelectorAll('.unlockEABtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (orbies >= 150) { 
+                    orbies -= 150;
+                    updateOrbiesDisplay();
+                    triggerUnlockCutscene("Early Access", "void-magenta", () => {
+                        unlockedEA = true;
+                        localStorage.setItem('void_gamepass_ea', 'true');
+                        checkGamepassLocks();
+                        showToast("Early Access Unlocked! ✨", "Cyber Slime and Math Arena are ready!");
+                        playUnlockSFX();
+                    });
+                } else {
+                    showToast("Insufficient Orbies!", "Need " + (150 - orbies) + " more Orbies. Keep an eye out for golden cosmic background orbs!");
+                }
+            });
+        });
+
+        document.querySelectorAll('.play-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const targetUrl = button.getAttribute('data-url');
+                initiateGameLoading(targetUrl);
+            });
+        });
+
+        // The secure final Launch button that prevents popup blockers!
+        finalLaunchBtn.addEventListener('click', () => {
+            arcadeLoadingModal.classList.add('hidden');
+            document.body.style.overflow = 'auto'; 
+            window.open(currentRedirectUrl, '_blank', 'noopener,noreferrer');
+            
+            // Reset UI for next time
+            loadingActionContainer.classList.remove('hidden');
+            launchReadyContainer.classList.add('hidden');
+            loadingCircleBar.style.stroke = "#00f3ff";
+            loadingTerminalLog1.classList.replace('text-void-green', 'text-gray-500');
+            loadingTerminalLog2.classList.replace('text-white', 'text-gray-500');
+        });
+
+        unequipTitleBtn.addEventListener('click', () => {
+            activeTitleId = '';
+            localStorage.setItem('void_active_title', '');
+            renderInventory();
+            showToast("Title Removed", "No custom credentials equipped.");
+        });
+
+        rerollShopBtn.addEventListener('click', () => {
+            const now = Date.now();
+            const cooldownDuration = 30 * 60 * 1000;
+            
+            if (now - lastRerollTime < cooldownDuration && lastRerollTime > 0) {
+                showToast("Reroll Cooling Down", "Please wait for the timer to finish.", false);
+                return;
+            }
+
+            lastRerollTime = now;
+            localStorage.setItem('void_last_reroll_time', lastRerollTime.toString());
+            triggerShopGeneration(true);
+            showToast("Catalog Rerolled 🔄", "The title list was manually rerolled!");
+            checkRerollTimer(); // Force UI update
+        });
+
+        skipLoadingBtn.addEventListener('click', () => {
+            if (activeLoadDurationRemaining <= 0) return; // Block clicks when done
+            if (orbies >= 50) {
+                orbies -= 50;
+                updateOrbiesDisplay();
+                activeLoadDurationRemaining = Math.max(0, activeLoadDurationRemaining - 10);
+                updateLoadingUI();
+                showToast("Orb Boost Applied! ⚡", "Load speed accelerated. Latency decreased by 10 seconds.");
+                playClickSFX(true);
+                if (activeLoadDurationRemaining <= 0) completeLoadingRedirect();
+            } else {
+                showToast("Boost Blocked!", "You need 50 Orbies to boost load speed. Collect background anomalies!");
+            }
+        });
+
+        specialOrbTrigger.addEventListener('click', () => {
+            spawnOrb(100, true);
+            showToast("Master Anomaly Detected!", "A supercharged +100 Orbies anomaly is drifting somewhere in the background portal!");
+        });
+
+        suggestionForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = senderNameInput.value.trim();
+            const text = suggestionContentInput.value.trim();
+            const curatorEmail = "wongh128@beaconhill.edu.hk";
+            if (name && text) {
+                const subject = `Void Portal Suggestion from @${name}`;
+                const body = `Hi Curator,\n\nHere is a new suggestion submitted for Void Portal:\n\n"${text}"\n\nBest regards,\n${name}`;
+                const mailtoUrl = `mailto:${curatorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                try {
+                    const dispatchLink = document.createElement('a');
+                    dispatchLink.href = mailtoUrl;
+                    dispatchLink.target = '_blank';
+                    document.body.appendChild(dispatchLink);
+                    dispatchLink.click();
+                    document.body.removeChild(dispatchLink);
+                    showToast("Opening Mail Client ✉️", "Opened your mail client to send to wongh128@beaconhill.edu.hk.");
+                } catch (err) {
+                    console.warn("Direct dispatch blocked, triggering fallback template.");
+                }
+                fallbackCopyText.value = `To: ${curatorEmail}\nSubject: ${subject}\n\n${body}`;
+                manualFallbackBox.classList.remove('hidden');
+                manualFallbackBox.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        copyFallbackBtn.addEventListener('click', () => {
+            fallbackCopyText.select();
+            document.execCommand('copy');
+            showToast("Copied to Clipboard 📋", "You can now paste the text into your favorite mail service!");
+        });
+
+        synthToggle.addEventListener('click', () => {
+            if (!soundOn) {
+                if (!audioCtx) startSynth();
+                else if (audioCtx.state === 'suspended') audioCtx.resume();
+                soundOn = true;
+                audioIcon.className = 'fa-solid fa-volume-high text-void-cyan';
+                synthToggle.classList.add('border-void-cyan/50');
+            } else {
+                if (audioCtx) audioCtx.suspend();
+                soundOn = false;
+                audioIcon.className = 'fa-solid fa-volume-xmark';
+                synthToggle.classList.remove('border-void-cyan/50');
+            }
+        });
 
         window.addEventListener('resize', () => {
             resizeCanvas();
@@ -514,93 +1541,53 @@
             mouse.y = null;
         });
 
+        // =========================================================================
+        // 8. INITIALIZATION & INTERVAL CONTROLS
+        // =========================================================================
+        
+        // Execute background systems
+        resizeCanvas();
+        initParticles();
+        animate();
+        
+        // Populate Data Views
+        triggerShopGeneration();
+        renderInventory();
+        checkRerollTimer(); // Start UI timer correctly
 
-        // ----------------- WEB AUDIO SYNTH ENGINE -----------------
-        let audioCtx = null;
-        let filterNode = null;
-        let gainNode = null;
-        let soundOn = false;
-
-        function startSynth() {
-            try {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                
-                filterNode = audioCtx.createBiquadFilter();
-                filterNode.type = 'lowpass';
-                filterNode.frequency.setValueAtTime(300, audioCtx.currentTime);
-                filterNode.Q.setValueAtTime(5, audioCtx.currentTime);
-
-                gainNode = audioCtx.createGain();
-                gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
-
-                const createVoice = (freq, detune) => {
-                    let osc = audioCtx.createOscillator();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                    osc.detune.setValueAtTime(detune, audioCtx.currentTime);
-                    osc.connect(filterNode);
-                    osc.start();
-                    return osc;
-                };
-
-                const osc1 = createVoice(55, -10);
-                const osc2 = createVoice(110, 10);
-
-                let lfo = audioCtx.createOscillator();
-                lfo.frequency.setValueAtTime(0.1, audioCtx.currentTime);
-                let lfoGain = audioCtx.createGain();
-                lfoGain.gain.setValueAtTime(150, audioCtx.currentTime);
-                
-                lfo.connect(lfoGain);
-                lfoGain.connect(filterNode.frequency);
-                lfo.start();
-
-                filterNode.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                
-                filterNode.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 3);
-
-            } catch (err) {
-                console.warn("Audio Context could not initialize.");
-            }
-        }
-
-        const synthToggle = document.getElementById('synthToggle');
-        const audioIcon = document.getElementById('audioIcon');
-
-        synthToggle.addEventListener('click', () => {
-            if (!soundOn) {
-                if (!audioCtx) {
-                    startSynth();
-                } else if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
+        // 12s Background Orb Spawner Interval
+        setInterval(() => {
+            if (orbFieldContainer.children.length < 5) {
+                if (totalOrbyPoints >= 250 && Math.random() > 0.7) {
+                    spawnOrb(0, false, true);
+                } else {
+                    spawnOrb(5, false, false);
                 }
-                soundOn = true;
-                audioIcon.className = 'fa-solid fa-volume-high text-void-cyan';
-                synthToggle.classList.add('border-void-cyan/50');
+            }
+        }, 12000); 
+
+        // 1s Shop Timer Interval Loop
+        setInterval(() => {
+            const now = Date.now();
+            const oneHour = 60 * 60 * 1000;
+            const elapsed = now - lastShopRefresh;
+
+            if (elapsed >= oneHour) {
+                triggerShopGeneration(true);
             } else {
-                if (audioCtx) {
-                    audioCtx.suspend();
-                }
-                soundOn = false;
-                audioIcon.className = 'fa-solid fa-volume-xmark';
-                synthToggle.classList.remove('border-void-cyan/50');
+                const remaining = oneHour - elapsed;
+                const mins = Math.floor(remaining / 60000);
+                const secs = Math.floor((remaining % 60000) / 1000);
+                shopRefreshTimerEl.textContent = `${mins}m ${secs}s`;
             }
-        });
+            checkRerollTimer();
+        }, 1000);
 
-
-        // ----------------- TOAST HELPER -----------------
-        function showToast(title, message) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastTitle').innerText = title;
-            document.getElementById('toastMsg').innerText = message;
-            
-            toast.className = 'fixed bottom-6 right-6 z-50 bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform transition-all duration-300 flex items-center space-x-3 max-w-sm opacity-100 translate-y-0';
-            
-            setTimeout(() => {
-                toast.className = 'fixed bottom-6 right-6 z-50 bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm';
-            }, 4000);
-        }
+        // Spawn initial freebies
+        setTimeout(() => {
+            spawnOrb(5);
+            spawnOrb(5);
+        }, 3000);
 
     </script>
 </body>
