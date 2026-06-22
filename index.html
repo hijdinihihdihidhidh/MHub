@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Void Portal</title>
+    <title>Void Portal - Ultimate Hub</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Space Grotesk & Orbitron -->
@@ -56,12 +56,8 @@
             overflow-x: hidden;
         }
         @keyframes pulseGlow {
-            0% {
-                box-shadow: 0 0 15px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.2);
-            }
-            100% {
-                box-shadow: 0 0 30px rgba(217, 17, 127, 0.6), inset 0 0 20px rgba(217, 17, 127, 0.4);
-            }
+            0% { box-shadow: 0 0 15px rgba(0, 243, 255, 0.3), inset 0 0 15px rgba(0, 243, 255, 0.2); }
+            100% { box-shadow: 0 0 30px rgba(217, 17, 127, 0.6), inset 0 0 20px rgba(217, 17, 127, 0.4); }
         }
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
@@ -91,20 +87,58 @@
             text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
         }
         
+        /* Animated Cosmic Titles */
+        .text-anim-divine {
+            background: linear-gradient(90deg, #ffb700, #fff, #ffb700);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 2s linear infinite;
+        }
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+        
+        .text-anim-og {
+            animation: glitch 1.5s linear infinite;
+            color: #00f3ff;
+            text-shadow: 2px 2px rgba(217, 17, 127, 0.8), -2px -2px rgba(0, 243, 255, 0.8);
+        }
+        @keyframes glitch {
+            0%, 100% { transform: translate(0, 0); }
+            2% { transform: translate(-2px, 2px); }
+            4% { transform: translate(2px, -2px); }
+            6% { transform: translate(0, 0); }
+        }
+
+        /* CRT Cabinet Mode Styling Filter */
+        .crt-filter::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+        }
+        .crt-filter {
+            animation: textShadow 1.6s infinite;
+        }
+        @keyframes textShadow {
+            0%, 100% { text-shadow: 0.5px 0 1px rgba(0,243,255,0.5), -0.5px 0 1px rgba(217,17,127,0.5); }
+            50% { text-shadow: 1.5px 0 2px rgba(0,243,255,0.6), -1.5px 0 2px rgba(217,17,127,0.6); }
+        }
+
         /* Floating click notifications */
         .orb-pop-text {
             animation: floatUpAndOut 1.2s forwards ease-out;
             pointer-events: none;
         }
         @keyframes floatUpAndOut {
-            0% {
-                transform: translateY(0) scale(0.8);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(-80px) scale(1.2);
-                opacity: 0;
-            }
+            0% { transform: translateY(0) scale(0.8); opacity: 1; }
+            100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
         }
 
         /* Orb floating paths */
@@ -122,22 +156,13 @@
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #030008;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #2e0854;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #d9117f;
-        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #030008; }
+        ::-webkit-scrollbar-thumb { background: #2e0854; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d9117f; }
     </style>
 </head>
-<body class="text-white selection:bg-void-magenta selection:text-white relative min-h-screen flex flex-col justify-between">
+<body class="text-white selection:bg-void-magenta selection:text-white relative min-h-screen flex flex-col justify-between transition-all duration-500">
 
     <!-- Interactive container for floating Orbies -->
     <div id="orbFieldContainer" class="absolute inset-0 overflow-hidden z-30 pointer-events-none"></div>
@@ -155,25 +180,38 @@
                 <button id="specialOrbTrigger" class="w-10 h-10 rounded-lg bg-gradient-to-tr from-void-magenta via-void-cyan to-void-gold flex items-center justify-center shadow-neon-cyan cursor-pointer transition-transform hover:scale-110 active:scale-95 animate-pulse" title="Generate Master Orb Anomaly (+100!)">
                     <i class="fa-solid fa-gamepad text-xl text-white"></i>
                 </button>
-                <span class="font-display font-black text-xl tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-void-cyan to-void-magenta">
+                <span id="logoTrigger" class="cursor-pointer hover:scale-105 transition-transform font-display font-black text-xl tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-white via-void-cyan to-void-magenta" title="Admin Access">
                     VOID PORTAL
                 </span>
             </div>
             
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2 md:space-x-4">
                 <!-- Equipped Title Display Badge -->
                 <div id="equippedTitleBadge" class="hidden sm:flex items-center px-3 py-1.5 rounded-lg border border-white/15 bg-white/5 text-[11px] font-display font-black tracking-wide"></div>
 
+                <!-- Pilot Level & XP Badge -->
+                <div class="bg-void-purple/20 border border-void-purple/50 rounded-full px-3 py-1 hidden sm:flex items-center space-x-2 text-xs">
+                    <span class="text-void-cyan font-display font-black">LVL <span id="pilotLevelText">1</span></span>
+                    <div class="w-16 bg-white/5 h-1.5 rounded-full overflow-hidden border border-white/5">
+                        <div id="xpBarFill" class="bg-void-cyan h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
                 <!-- Orbies Currency Wallet -->
-                <div class="bg-void-gold/10 border-2 border-void-gold/40 rounded-full px-4 py-1.5 flex items-center space-x-2 shadow-[0_0_15px_rgba(255,183,0,0.15)]">
+                <div class="bg-void-gold/10 border-2 border-void-gold/40 rounded-full px-3 md:px-4 py-1.5 flex items-center space-x-2 shadow-[0_0_15px_rgba(255,183,0,0.15)]">
                     <i class="fa-solid fa-circle-nodes text-void-gold text-sm"></i>
                     <span id="orbiesCount" class="font-display font-black text-sm text-void-gold tracking-wider">0</span>
                     <span class="text-[10px] text-void-gold/80 font-bold uppercase tracking-widest hidden xs:inline">Orbies</span>
                 </div>
 
-                <button id="synthToggle" class="flex items-center space-x-2 bg-void-purple/20 hover:bg-void-purple/50 border border-void-purple/40 px-3 py-1.5 rounded-full text-xs transition duration-300">
-                    <i class="fa-solid fa-volume-xmark" id="audioIcon"></i>
-                    <span class="hidden sm:inline font-semibold uppercase tracking-wider">Atmosphere</span>
+                <!-- Audio Synth Toggle -->
+                <button id="synthToggle" class="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition" title="Toggle Space Ambience">
+                    <i class="fa-solid fa-volume-xmark text-gray-400" id="audioIcon"></i>
+                </button>
+
+                <!-- CRT Cabinet Mode Toggle -->
+                <button id="crtToggle" class="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition" title="Toggle CRT Cabinet Screen Scanlines">
+                    <i class="fa-solid fa-desktop text-gray-400" id="crtIcon"></i>
                 </button>
             </div>
         </div>
@@ -189,17 +227,130 @@
     </div>
 
     <!-- Main Arcade Dashboard -->
-    <main class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 flex flex-col items-center flex-grow">
+    <main class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col items-center flex-grow">
 
-        <div class="text-center mb-12">
+        <div class="text-center mb-10">
             <h1 class="font-display font-black text-4xl md:text-6xl tracking-tight mb-3">
                 ARCADE <span class="bg-clip-text text-transparent bg-gradient-to-r from-void-cyan via-void-magenta to-void-gold">CABINET</span>
             </h1>
-            <p class="text-gray-400 text-sm max-w-lg mx-auto">Collect background Orbies to unlock cosmic gamepasses and discover legendary titles.</p>
+            <p class="text-gray-400 text-sm max-w-lg mx-auto">Collect background anomalies to unlock cosmic gamepasses and discover legendary titles.</p>
         </div>
 
+        <!-- HARMONIC SYNTHESIZER CONTROL DECK -->
+        <section class="w-full max-w-6xl bg-void-deep/50 border border-white/10 rounded-3xl p-6 backdrop-blur-lg shadow-2xl mb-8 relative overflow-hidden">
+            <div class="absolute -bottom-32 -left-32 w-64 h-64 bg-void-purple/5 rounded-full filter blur-3xl pointer-events-none"></div>
+            
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-6 relative z-10">
+                <div class="text-left w-full lg:w-1/3">
+                    <h3 class="font-display font-black text-lg text-void-cyan tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-sliders"></i> HARMONIC ATMOSPHERE SYNTH
+                    </h3>
+                    <p class="text-xs text-gray-400 mt-1">Configure real-time oscillator waveforms and modulate LFO sweeps to craft custom retro sounds.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-6 flex-1 w-full justify-start lg:justify-end">
+                    <div class="space-y-1 w-20 md:w-24">
+                        <span class="text-[9px] font-mono text-gray-500 block uppercase">Pitch Detune</span>
+                        <input id="synthDetune" type="range" min="-50" max="50" value="10" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-void-cyan">
+                    </div>
+                    <div class="space-y-1 w-20 md:w-24">
+                        <span class="text-[9px] font-mono text-gray-500 block uppercase">LFO rate</span>
+                        <input id="synthLfo" type="range" min="1" max="100" value="10" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-void-magenta">
+                    </div>
+                    <div class="space-y-1 w-20 md:w-24">
+                        <span class="text-[9px] font-mono text-gray-500 block uppercase">Cut-off Filter</span>
+                        <input id="synthCutoff" type="range" min="100" max="1000" value="300" class="w-full h-1 bg-white/10 rounded-lg appearance-none cursor-pointer accent-void-gold">
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-mono text-gray-500 block uppercase">Waveform</span>
+                        <select id="synthWaveform" class="bg-void-deep/80 border border-white/10 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-void-cyan cursor-pointer">
+                            <option value="sawtooth">Sawtooth</option>
+                            <option value="triangle">Triangle</option>
+                            <option value="sine">Sine</option>
+                            <option value="square">Square</option>
+                        </select>
+                    </div>
+                    <button id="patchOnboardSynthToggle" class="px-5 py-2 bg-void-cyan text-void-deep hover:bg-white font-display font-black text-xs rounded-xl shadow-neon-cyan transition duration-300 uppercase tracking-widest flex items-center space-x-2">
+                        <i class="fa-solid fa-volume-xmark" id="patchAudioIcon"></i>
+                        <span id="patchAudioLabel">Activate</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- DAILY DIRECTIVES (QUESTS) -->
+        <section class="w-full max-w-6xl bg-void-deep/60 border border-white/10 rounded-3xl p-6 backdrop-blur-lg shadow-2xl mb-8 relative overflow-hidden">
+            <div class="absolute -top-24 -left-24 w-48 h-48 bg-void-cyan/5 rounded-full filter blur-3xl pointer-events-none"></div>
+            <h3 class="font-display font-black text-xl text-void-cyan tracking-wider flex items-center gap-2 mb-6 relative z-10">
+                <i class="fa-solid fa-list-check"></i> DAILY DIRECTIVES
+            </h3>
+            <div id="questContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 relative z-10">
+                <!-- Loaded Dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ORBY GENERATION STATION (Math & Code Redeem) -->
+        <section class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 relative z-10">
+            <!-- Math Station Card -->
+            <div class="bg-void-deep/60 border border-void-gold/30 rounded-3xl p-6 backdrop-blur-lg shadow-2xl relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -top-24 -right-24 w-48 h-48 bg-void-gold/5 rounded-full filter blur-2xl pointer-events-none"></div>
+                
+                <div>
+                    <h3 class="font-display font-black text-xl text-void-gold tracking-wider flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-calculator"></i> ORBY MATRIX STATION
+                    </h3>
+                    <p class="text-xs text-gray-400 mb-6">Solve equations below. Rewards scale up with your streak. Reach <span class="text-void-gold font-bold">x20 streak</span> to generate a rare Secret Code!</p>
+                    
+                    <div class="bg-black/50 border border-white/5 rounded-2xl p-6 text-center space-y-4">
+                        <div id="mathQuestionText" class="font-display font-black text-2xl tracking-wider text-white">Generating...</div>
+                        <div class="flex justify-center max-w-xs mx-auto gap-2">
+                            <input id="mathAnswerInput" type="number" placeholder="?" class="w-24 text-center bg-void-deep border-2 border-white/10 focus:border-void-gold rounded-xl py-2 font-display font-bold text-lg text-white focus:outline-none transition">
+                            <button id="mathSubmitBtn" class="px-6 bg-void-gold hover:bg-white text-void-deep font-display font-black text-sm rounded-xl transition duration-300">SUBMIT</button>
+                        </div>
+                        <p id="mathFeedbackText" class="text-xs font-semibold h-4"></p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-col justify-end">
+                    <div class="flex justify-between items-center bg-white/5 border border-white/15 px-4 py-3 rounded-2xl">
+                        <span class="text-xs text-gray-400 uppercase tracking-widest font-display">Current Streak</span>
+                        <span id="mathStreakText" class="font-display font-black text-xl text-void-gold">x0</span>
+                    </div>
+                    <div id="generatedCodeDisplay"></div>
+                </div>
+            </div>
+
+            <!-- Codes Redeemer Card -->
+            <div class="bg-void-deep/60 border border-void-cyan/30 rounded-3xl p-6 backdrop-blur-lg shadow-2xl relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-void-cyan/5 rounded-full filter blur-2xl pointer-events-none"></div>
+                
+                <div>
+                    <h3 class="font-display font-black text-xl text-void-cyan tracking-wider flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-ticket"></i> CODES TERMINAL
+                    </h3>
+                    <p class="text-xs text-gray-400 mb-6">Enter secret anomaly codes unlocked from the Orby Matrix Station to redeem titles, Orbies, or rare upgrades!</p>
+                    
+                    <div class="bg-black/50 border border-white/5 rounded-2xl p-6 space-y-4">
+                        <div class="flex gap-2">
+                            <input id="codeSubmitInput" type="text" placeholder="VOID-XXXXXX" class="w-full bg-void-deep border border-white/10 focus:border-void-cyan rounded-xl px-4 py-3 text-sm text-white font-mono placeholder-gray-600 focus:outline-none transition uppercase tracking-widest">
+                            <button id="codeSubmitBtn" class="px-6 bg-void-cyan hover:bg-white text-void-deep font-display font-black text-xs rounded-xl tracking-wider transition duration-300">REDEEM</button>
+                        </div>
+                        <p class="text-[10px] text-gray-500 leading-normal">Each code is valid for single-use. Rewards are instantly applied.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <div class="flex justify-between text-[10px] text-gray-400 font-mono">
+                        <span>Common: Orbies Pool</span>
+                        <span>Uncommon: Titles</span>
+                        <span>Rare: Gamepasses</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Multi-Game Grid (5 games) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mb-16 justify-center">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mb-12 justify-center">
             
             <!-- GAME 1: Void Jump -->
             <div id="cardVoidJump" class="bg-void-deep/60 border border-void-cyan/30 rounded-3xl p-5 backdrop-blur-lg flex flex-col justify-between items-center text-center relative overflow-hidden shadow-2xl transition-all duration-300 group min-h-[380px]">
@@ -400,7 +551,7 @@
             </form>
 
             <div id="manualFallbackBox" class="mt-6 p-4 bg-void-deep/90 border border-void-magenta/30 rounded-2xl hidden text-left max-w-md mx-auto animate-fade-in">
-                <p class="text-xs text-void-magenta font-bold mb-1"><i class="fa-solid fa-circle-info"></i> Didn't open your mail app automatically?</p>
+                <p class="text-xs text-void-magenta font-bold mb-1"><i class="fa-solid fa-copy mr-1"></i> Didn't open your mail app automatically?</p>
                 <p class="text-[11px] text-gray-400 mb-3">Copy the pre-made text below and email it directly to <strong class="text-void-cyan">wongh128@beaconhill.edu.hk</strong>:</p>
                 <textarea id="fallbackCopyText" readonly class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-gray-300 focus:outline-none h-24 mb-2 font-sans"></textarea>
                 <button id="copyFallbackBtn" class="py-1.5 px-3 bg-void-cyan/10 hover:bg-void-cyan/20 border border-void-cyan/30 text-void-cyan text-xs font-bold rounded-lg transition-all duration-200">
@@ -441,7 +592,7 @@
 
     <!-- FULLSCREEN IMMERSIVE HIGH-TECH LOADING TERMINAL MODAL -->
     <div id="arcadeLoadingModal" class="fixed inset-0 z-[100] bg-void-deep/98 flex flex-col items-center justify-center hidden p-4 sm:p-8 overflow-y-auto">
-        <div class="max-w-xl w-full text-center flex flex-col bg-black/40 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-xl relative shadow-2xl my-auto">
+        <div class="max-w-xl w-full text-center flex flex-col bg-black/40 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-xl relative shadow-2xl my-auto bg-opacity-95">
             <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 rounded-full bg-void-cyan/20 blur-xl"></div>
             
             <div class="space-y-2 mb-6 flex-shrink-0">
@@ -476,7 +627,7 @@
 
             <!-- Launch Ready Mode Container -->
             <div id="launchReadyContainer" class="hidden pt-4 border-t border-white/5 flex-shrink-0">
-                <button id="finalLaunchBtn" class="w-full py-4 bg-gradient-to-r from-void-green to-emerald-500 hover:from-emerald-400 hover:to-green-500 text-void-deep font-display font-black text-[11px] sm:text-sm rounded-xl transition duration-300 uppercase tracking-widest flex items-center justify-center gap-2 shadow-neon-green">
+                <button id="finalLaunchBtn" class="w-full py-4 bg-gradient-to-r from-void-green to-emerald-500 hover:from-emerald-400 hover:to-green-500 text-void-deep font-display font-black text-[11px] sm:text-sm rounded-xl transition duration-300 uppercase tracking-widest flex items-center justify-center gap-2 shadow-neon-green animate-bounce">
                     <i class="fa-solid fa-rocket"></i> ENTER PORTAL
                 </button>
             </div>
@@ -506,7 +657,7 @@
     </div>
 
     <!-- COLLECTIBLE TITLE SPIN-WHEEL ARPEGGIO CUTSCENE -->
-    <div id="spinnerCutsceneOverlay" class="fixed inset-0 z-[100] bg-black/98 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div id="spinnerCutsceneOverlay" class="fixed inset-0 z-[100] bg-black/98 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-500">
         <div id="spinnerBacklight" class="absolute w-80 h-80 rounded-full filter blur-3xl opacity-30 transition-all duration-700"></div>
         <div class="relative z-10 text-center space-y-6 max-w-sm w-full p-8 border border-white/10 bg-void-deep/80 rounded-3xl backdrop-blur-md shadow-2xl">
             <span id="spinnerOverlayTag" class="text-[9px] font-display font-black tracking-widest px-3 py-1 rounded-full uppercase border">SPINNING</span>
@@ -519,1076 +670,1730 @@
         </div>
     </div>
 
+    <!-- SECRET ADMIN PANEL MODAL -->
+    <div id="adminPanelModal" class="fixed inset-0 z-[120] bg-black/95 flex flex-col items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="relative z-10 text-center space-y-6 max-w-sm w-full p-8 border border-void-magenta/50 bg-void-deep/90 rounded-3xl backdrop-blur-md shadow-[0_0_50px_rgba(217,17,127,0.3)]">
+            <h2 class="font-display font-black text-2xl tracking-widest text-glow-magenta uppercase text-void-magenta">
+                <i class="fa-solid fa-user-shield"></i> OVERRIDE PANEL
+            </h2>
+            <div class="space-y-3">
+                <button id="adminAddOrbies" class="w-full py-2 bg-void-gold/20 hover:bg-void-gold text-white rounded-lg font-display font-bold text-xs uppercase tracking-wider transition border border-void-gold/50">Grant +10,000 Orbies</button>
+                <button id="adminUnlockPasses" class="w-full py-2 bg-void-cyan/20 hover:bg-void-cyan text-white rounded-lg font-display font-bold text-xs uppercase tracking-wider transition border border-void-cyan/50">Unlock Gamepasses</button>
+                <button id="adminUnlockTitles" class="w-full py-2 bg-void-purple/20 hover:bg-void-purple text-white rounded-lg font-display font-bold text-xs uppercase tracking-wider transition border border-void-purple/50">Unlock All Titles</button>
+                <button id="adminReset" class="w-full py-2 bg-red-500/20 hover:bg-red-500 text-white rounded-lg font-display font-bold text-xs uppercase tracking-wider transition border border-red-500/50">Wipe Save Data</button>
+            </div>
+            <button id="closeAdminBtn" class="mt-4 text-gray-500 hover:text-white text-xs uppercase tracking-widest font-bold">Close Panel</button>
+        </div>
+    </div>
+
     <!-- Unified Sequential JavaScript Block -->
     <script>
-        // =========================================================================
-        // 1. GLOBAL VARIABLES & STATE STORAGE (Top level)
-        // =========================================================================
-        let orbies = parseInt(localStorage.getItem('void_orbies') || '0');
-        let totalOrbyPoints = parseInt(localStorage.getItem('void_total_orby_points') || '0');
-        let unlockedOG = localStorage.getItem('void_gamepass_og') === 'true';
-        let unlockedEA = localStorage.getItem('void_gamepass_ea') === 'true';
-        
-        let unlockedTitles = JSON.parse(localStorage.getItem('void_unlocked_titles') || '[]');
-        let activeTitleId = localStorage.getItem('void_active_title') || '';
-        let lastShopRefresh = parseInt(localStorage.getItem('void_last_shop_refresh') || '0');
-        let lastRerollTime = parseInt(localStorage.getItem('void_last_reroll_time') || '0');
-        let activeShopTitles = JSON.parse(localStorage.getItem('void_shop_titles') || '[]');
+        document.addEventListener('DOMContentLoaded', () => {
 
-        let doubleMultiplierActive = false;
-        let multiplierTimerId = null;
-        let activeLoadingTimer = null;
-        let activeLoadDurationRemaining = 30; 
-        let currentRedirectUrl = "";
-        
-        let particles = [];
-        let mouse = { x: null, y: null, radius: 150 };
-        let currentThemeRarity = 'COMMON';
-
-        let audioCtx = null;
-        let filterNode = null;
-        let gainNode = null;
-        let soundOn = false;
-
-        // =========================================================================
-        // 2. CONFIGURATIONS & POOLS
-        // =========================================================================
-        const TITLE_RARITIES = {
-            COMMON: { label: "Common", cost: 30, color: "gray-400", border: "border-gray-500/30", bg: "bg-gray-500/10", textGlow: "text-white" },
-            UNCOMMON: { label: "Uncommon", cost: 50, color: "green-400", border: "border-green-500/30", bg: "bg-green-500/10", textGlow: "text-glow-green" },
-            RARE: { label: "Rare", cost: 70, color: "blue-400", border: "border-blue-500/30", bg: "bg-blue-500/10", textGlow: "text-glow" },
-            SUPER_RARE: { label: "Super Rare", cost: 100, color: "cyan-300", border: "border-cyan-400/30", bg: "bg-cyan-400/10", textGlow: "text-glow" },
-            EPIC: { label: "Epic", cost: 120, color: "purple-400", border: "border-purple-500/30", bg: "bg-purple-500/10", textGlow: "text-glow-magenta" },
-            MYTHIC: { label: "Mythic", cost: 150, color: "void-magenta", border: "border-void-magenta/30", bg: "bg-void-magenta/10", textGlow: "text-glow-magenta" },
-            LEGENDARY: { label: "Legendary", cost: 175, color: "void-orange", border: "border-void-orange/30", bg: "bg-void-orange/10", textGlow: "text-glow-orange" },
-            OG: { label: "OG", cost: 250, color: "void-cyan", border: "border-void-cyan/30", bg: "bg-void-cyan/10", textGlow: "text-glow" },
-            DIVINE: { label: "Divine", cost: 300, color: "void-gold", border: "border-void-gold/30", bg: "bg-void-gold/10", textGlow: "text-glow-gold" },
-            "6W": { label: "6W", cost: 500, color: "pink-400", border: "border-pink-500/30", bg: "bg-pink-500/10", textGlow: "text-glow-rainbow" }
-        };
-
-        const TITLE_POOL = [
-            { id: "cadet", name: "CADET", rarity: "COMMON" },
-            { id: "novice", name: "NOVICE", rarity: "COMMON" },
-            { id: "stardust", name: "STAR DUST", rarity: "COMMON" },
-            { id: "pathfinder", name: "PATH FINDER", rarity: "COMMON" },
-            { id: "gridwalker", name: "GRID WALKER", rarity: "COMMON" },
-            { id: "voyager", name: "VOYAGER", rarity: "UNCOMMON" },
-            { id: "spark", name: "SPARK", rarity: "UNCOMMON" },
-            { id: "nodeleaper", name: "NODE LEAPER", rarity: "UNCOMMON" },
-            { id: "vector", name: "VECTOR", rarity: "UNCOMMON" },
-            { id: "pulse", name: "PULSE", rarity: "UNCOMMON" },
-            { id: "riftglider", name: "RIFT GLIDER", rarity: "RARE" },
-            { id: "cosmoskid", name: "COSMOS KID", rarity: "RARE" },
-            { id: "pixelrunner", name: "PIXEL RUNNER", rarity: "RARE" },
-            { id: "cyberscout", name: "CYBER SCOUT", rarity: "RARE" },
-            { id: "matrix", name: "MATRIX", rarity: "RARE" },
-            { id: "velocity", name: "VELOCITY", rarity: "SUPER_RARE" },
-            { id: "sonicjump", name: "SONIC JUMP", rarity: "SUPER_RARE" },
-            { id: "asteroidace", name: "ASTEROID ACE", rarity: "SUPER_RARE" },
-            { id: "nebula", name: "NEBULA", rarity: "SUPER_RARE" },
-            { id: "prism", name: "PRISM", rarity: "SUPER_RARE" },
-            { id: "starlord", name: "STAR LORD", rarity: "EPIC" },
-            { id: "quantumking", name: "QUANTUM KING", rarity: "EPIC" },
-            { id: "techtitan", name: "TECH TITAN", rarity: "EPIC" },
-            { id: "glitchhunter", name: "GLITCH HUNTER", rarity: "EPIC" },
-            { id: "overdrive", name: "OVERDRIVE", rarity: "EPIC" },
-            { id: "supernova", name: "SUPERNOVA", rarity: "MYTHIC" },
-            { id: "chronomage", name: "CHRONO MAGE", rarity: "MYTHIC" },
-            { id: "voidweaver", name: "VOID WEAVER", rarity: "MYTHIC" },
-            { id: "gravitylord", name: "GRAVITY LORD", rarity: "MYTHIC" },
-            { id: "eclipse", name: "ECLIPSE", rarity: "MYTHIC" },
-            { id: "phoenix", name: "PHOENIX", rarity: "LEGENDARY" },
-            { id: "starshifter", name: "STAR SHIFTER", rarity: "LEGENDARY" },
-            { id: "dimensionlord", name: "DIMENSION LORD", rarity: "LEGENDARY" },
-            { id: "apexjumper", name: "APEX JUMPER", rarity: "LEGENDARY" },
-            { id: "infinity", name: "INFINITY", rarity: "LEGENDARY" },
-            { id: "alphapilot", name: "ALPHA PILOT", rarity: "OG" },
-            { id: "oldschool", name: "OLD SCHOOL", rarity: "OG" },
-            { id: "retrolegend", name: "RETRO LEGEND", rarity: "OG" },
-            { id: "firstwave", name: "FIRST WAVE", rarity: "OG" },
-            { id: "classic", name: "CLASSIC", rarity: "OG" },
-            { id: "celestial", name: "CELESTIAL", rarity: "DIVINE" },
-            { id: "cosmossage", name: "COSMOS SAGE", rarity: "DIVINE" },
-            { id: "archon", name: "ARCHON", rarity: "DIVINE" },
-            { id: "stellardeity", name: "STELLAR DEITY", rarity: "DIVINE" },
-            { id: "ethersovereign", name: "ETHER SOVEREIGN", rarity: "DIVINE" },
-            { id: "ultralegend", name: "ULTRA LEGEND", rarity: "6W" },
-            { id: "6wchampion", name: "6W CHAMPION", rarity: "6W" },
-            { id: "matrixweaver", name: "MATRIX WEAVER", rarity: "6W" },
-            { id: "omnipotent", name: "OMNIPOTENT", rarity: "6W" },
-            { id: "grandmaster", name: "GRANDMASTER", rarity: "6W" }
-        ];
-
-        const terminalLogQuotes = [
-            "Syncing arithmetic matrices...",
-            "Expanding algebraic boundary gates...",
-            "Connecting logic pipelines with rift channels...",
-            "Overclocking quantum processing blocks...",
-            "Decoupling secondary feedback sensors...",
-            "Warp alignment completed successfully."
-        ];
-
-        // =========================================================================
-        // 3. DOM ELEMENT REFERENCES
-        // =========================================================================
-        const orbiesCountEl = document.getElementById('orbiesCount');
-        const lockVoidJump = document.getElementById('lockOverlayVoidJump');
-        const lockCyberSlime = document.getElementById('lockOverlayCyberSlime');
-        const lockMathArena = document.getElementById('lockOverlayMathArena');
-        const unlockOGBtn = document.getElementById('unlockOGBtn');
-        const unlockEABtns = document.querySelectorAll('.unlockEABtn');
-        const specialOrbTrigger = document.getElementById('specialOrbTrigger');
-        const orbFieldContainer = document.getElementById('orbFieldContainer');
-        const rainbowMultiplierAlert = document.getElementById('rainbowMultiplierAlert');
-        const multiplierCountdown = document.getElementById('multiplierCountdown');
-        
-        const canvas = document.getElementById('voidBg');
-        const ctx = canvas.getContext('2d');
-        const themeBgGlow = document.getElementById('themeBgGlow');
-        
-        const shopRefreshTimerEl = document.getElementById('shopRefreshTimer');
-        const rerollShopBtn = document.getElementById('rerollShopBtn');
-        const rerollCooldownLabel = document.getElementById('rerollCooldownLabel');
-        const titleShopRow = document.getElementById('titleShopRow');
-        const titleInventoryDeck = document.getElementById('titleInventoryDeck');
-        const equippedTitleBadge = document.getElementById('equippedTitleBadge');
-        const unequipTitleBtn = document.getElementById('unequipTitleBtn');
-        const unlockedCountText = document.getElementById('unlockedCountText');
-
-        const arcadeLoadingModal = document.getElementById('arcadeLoadingModal');
-        const loadingTimeText = document.getElementById('loadingTimeText');
-        const loadingCircleBar = document.getElementById('loadingCircleBar');
-        const skipLoadingBtn = document.getElementById('skipLoadingBtn');
-        const loadingTerminalLog1 = document.getElementById('loadingTerminalLog1');
-        const loadingTerminalLog2 = document.getElementById('loadingTerminalLog2');
-        const loadingActionContainer = document.getElementById('loadingActionContainer');
-        const launchReadyContainer = document.getElementById('launchReadyContainer');
-        const finalLaunchBtn = document.getElementById('finalLaunchBtn');
-
-        const cutsceneOverlay = document.getElementById('cutsceneOverlay');
-        const cutsceneProgress = document.getElementById('cutsceneProgress');
-        const cutsceneHeader = document.getElementById('cutsceneHeader');
-        const cutsceneGamepassTag = document.getElementById('cutsceneGamepassTag');
-        const portalCoreAnomaly = document.getElementById('portalCoreAnomaly');
-        const statusLogLine1 = document.getElementById('statusLogLine1');
-        const statusLogLine2 = document.getElementById('statusLogLine2');
-        const cutsceneRingOuter = document.getElementById('cutsceneRingOuter');
-        const cutsceneRingInner = document.getElementById('cutsceneRingInner');
-
-        const spinnerOverlay = document.getElementById('spinnerCutsceneOverlay');
-        const spinnerBacklight = document.getElementById('spinnerBacklight');
-        const spinnerWheelContainer = document.getElementById('spinnerWheelContainer');
-        const spinnerOverlayTag = document.getElementById('spinnerOverlayTag');
-        const spinnerDescription = document.getElementById('spinnerDescription');
-
-        const suggestionForm = document.getElementById('suggestionForm');
-        const senderNameInput = document.getElementById('senderName');
-        const suggestionContentInput = document.getElementById('suggestionContent');
-        const manualFallbackBox = document.getElementById('manualFallbackBox');
-        const fallbackCopyText = document.getElementById('fallbackCopyText');
-        const copyFallbackBtn = document.getElementById('copyFallbackBtn');
-
-        const synthToggle = document.getElementById('synthToggle');
-        const audioIcon = document.getElementById('audioIcon');
-
-        // =========================================================================
-        // 4. UTILITY & AUDIO FUNCTIONS
-        // =========================================================================
-        function showToast(title, message, isSuccess = true) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastTitle').innerText = title;
-            document.getElementById('toastMsg').innerText = message;
+            // =========================================================================
+            // 1. GLOBAL VARIABLES & STATE STORAGE 
+            // =========================================================================
+            let orbies = parseInt(localStorage.getItem('void_orbies') || '0');
+            let totalOrbyPoints = parseInt(localStorage.getItem('void_total_orby_points') || '0');
+            let unlockedOG = localStorage.getItem('void_gamepass_og') === 'true';
+            let unlockedEA = localStorage.getItem('void_gamepass_ea') === 'true';
             
-            toast.className = 'fixed bottom-6 right-6 z-[110] bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform transition-all duration-300 flex items-center space-x-3 max-w-sm opacity-100 translate-y-0';
+            let pilotLvl = parseInt(localStorage.getItem('void_pilot_level') || '1');
+            let pilotXP = parseInt(localStorage.getItem('void_pilot_xp') || '0');
             
-            setTimeout(() => {
-                toast.className = 'fixed bottom-6 right-6 z-[110] bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm';
-            }, 4000);
-        }
+            let unlockedTitles = [];
+            try { unlockedTitles = JSON.parse(localStorage.getItem('void_unlocked_titles') || '[]'); } catch (e) {}
 
-        function playClickSFX(isSpecial = false) {
-            if (!soundOn || !audioCtx) return;
-            try {
-                let osc = audioCtx.createOscillator();
-                let oscGain = audioCtx.createGain();
-                osc.type = 'sine';
-                const baseFreq = isSpecial ? 523.25 : 880; 
-                osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
-                if (isSpecial) {
-                    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.4);
-                } else {
-                    osc.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.15);
-                }
-                oscGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                oscGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (isSpecial ? 0.4 : 0.15));
-                osc.connect(oscGain);
-                oscGain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + (isSpecial ? 0.5 : 0.2));
-            } catch(e) {}
-        }
+            let activeTitleId = localStorage.getItem('void_active_title') || '';
+            let lastShopRefresh = parseInt(localStorage.getItem('void_last_shop_refresh') || '0');
+            let lastRerollTime = parseInt(localStorage.getItem('void_last_reroll_time') || '0');
+            
+            let activeShopTitles = [];
+            try { activeShopTitles = JSON.parse(localStorage.getItem('void_shop_titles') || '[]'); } catch (e) {}
 
-        function playWarpSweepSFX() {
-            if (!soundOn || !audioCtx) return;
-            try {
-                let osc = audioCtx.createOscillator();
-                let oscGain = audioCtx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(110, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 3.8);
-                oscGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-                oscGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 2.0);
-                oscGain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 3.8);
-                let warpFilter = audioCtx.createBiquadFilter();
-                warpFilter.type = 'lowpass';
-                warpFilter.frequency.setValueAtTime(200, audioCtx.currentTime);
-                warpFilter.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 3.8);
-                osc.connect(warpFilter);
-                warpFilter.connect(oscGain);
-                oscGain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 3.9);
-            } catch(e) {}
-        }
+            let doubleMultiplierActive = false;
+            let multiplierTimerId = null;
+            let activeLoadingTimer = null;
+            let activeLoadDurationRemaining = 30; 
+            let currentRedirectUrl = "";
+            
+            let particles = [];
+            let mouse = { x: null, y: null, radius: 150 };
+            let currentThemeRarity = 'COMMON';
+            let isCrtCabinetMode = localStorage.getItem('void_crt_cabinet_mode') === 'true';
 
-        function playFinalBurstSFX() {
-            if (!soundOn || !audioCtx) return;
-            try {
-                const notes = [261.63, 392.00, 523.25, 659.25, 783.99]; 
-                notes.forEach((freq, idx) => {
-                    setTimeout(() => {
-                        let osc = audioCtx.createOscillator();
-                        let oscGain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                        osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.8);
-                        oscGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                        oscGain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 1.2);
-                        let burstFilter = audioCtx.createBiquadFilter();
-                        burstFilter.type = 'peaking';
-                        burstFilter.frequency.setValueAtTime(600, audioCtx.currentTime);
-                        osc.connect(burstFilter);
-                        burstFilter.connect(oscGain);
-                        oscGain.connect(audioCtx.destination);
-                        osc.start();
-                        osc.stop(audioCtx.currentTime + 1.3);
-                    }, idx * 60);
-                });
-            } catch(e) {}
-        }
+            let audioCtx = null;
+            let filterNode = null;
+            let gainNode = null;
+            let soundOn = false;
 
-        function playUnlockSFX() {
-            if (!soundOn || !audioCtx) return;
-            try {
-                const notes = [523.25, 659.25, 783.99, 1046.50]; 
-                notes.forEach((freq, idx) => {
-                    setTimeout(() => {
-                        let osc = audioCtx.createOscillator();
-                        let oscGain = audioCtx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                        oscGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-                        oscGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-                        osc.connect(oscGain);
-                        oscGain.connect(audioCtx.destination);
-                        osc.start();
-                        osc.stop(audioCtx.currentTime + 0.45);
-                    }, idx * 120);
-                });
-            } catch(e) {}
-        }
+            let activeCodes = {};
+            try { activeCodes = JSON.parse(localStorage.getItem('void_active_codes') || '{}'); } catch (e) {}
 
-        function startSynth() {
-            try {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                filterNode = audioCtx.createBiquadFilter();
-                filterNode.type = 'lowpass';
-                filterNode.frequency.setValueAtTime(300, audioCtx.currentTime);
-                filterNode.Q.setValueAtTime(5, audioCtx.currentTime);
-                gainNode = audioCtx.createGain();
-                gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
-                const createVoice = (freq, detune) => {
-                    let osc = audioCtx.createOscillator();
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                    osc.detune.setValueAtTime(detune, audioCtx.currentTime);
-                    osc.connect(filterNode);
-                    osc.start();
-                    return osc;
-                };
-                createVoice(55, -10);
-                createVoice(110, 10);
-                let lfo = audioCtx.createOscillator();
-                lfo.frequency.setValueAtTime(0.1, audioCtx.currentTime);
-                let lfoGain = audioCtx.createGain();
-                lfoGain.gain.setValueAtTime(150, audioCtx.currentTime);
-                lfo.connect(lfoGain);
-                lfoGain.connect(filterNode.frequency);
-                lfo.start();
-                filterNode.connect(gainNode);
-                gainNode.connect(audioCtx.destination);
-                filterNode.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 3);
-            } catch (err) {
-                console.warn("Audio Context could not initialize.");
-            }
-        }
+            const defaultQuests = {
+                orbies: { target: 50, current: 0, reward: 100, claimed: false, desc: "Collect 50 Orbies from anomalies" },
+                titles: { target: 1, current: 0, reward: 150, claimed: false, desc: "Purchase 1 Cosmic Title" },
+                games: { target: 2, current: 0, reward: 50, claimed: false, desc: "Launch 2 Arcade Games" }
+            };
 
-        // =========================================================================
-        // 5. CORE LOGIC FUNCTIONS
-        // =========================================================================
-        function updateOrbiesDisplay() {
-            orbiesCountEl.textContent = orbies;
-            localStorage.setItem('void_orbies', orbies);
-            localStorage.setItem('void_total_orby_points', totalOrbyPoints);
-        }
+            let questProgress = {};
+            try { questProgress = JSON.parse(localStorage.getItem('void_quest_progress') || '{}'); } catch (e) {}
 
-        function checkGamepassLocks() {
-            if (unlockedOG) {
-                if (lockVoidJump) lockVoidJump.classList.add('hidden');
-            } else {
-                if (lockVoidJump) lockVoidJump.classList.remove('hidden');
-            }
+            let currentMathAnswer = 0;
+            let mathStreak = 0;
 
-            if (unlockedEA) {
-                if (lockCyberSlime) lockCyberSlime.classList.add('hidden');
-                if (lockMathArena) lockMathArena.classList.add('hidden');
-            } else {
-                if (lockCyberSlime) lockCyberSlime.classList.remove('hidden');
-                if (lockMathArena) lockMathArena.classList.remove('hidden');
-            }
-        }
+            // =========================================================================
+            // 2. DOM ELEMENT REFERENCES (Declared Exactly Once)
+            // =========================================================================
+            const orbiesCountEl = document.getElementById('orbiesCount');
+            const lockVoidJump = document.getElementById('lockOverlayVoidJump');
+            const lockCyberSlime = document.getElementById('lockOverlayCyberSlime');
+            const lockMathArena = document.getElementById('lockOverlayMathArena');
+            const unlockOGBtn = document.getElementById('unlockOGBtn');
+            const unlockEABtns = document.querySelectorAll('.unlockEABtn');
+            const specialOrbTrigger = document.getElementById('specialOrbTrigger');
+            const orbFieldContainer = document.getElementById('orbFieldContainer');
+            const rainbowMultiplierAlert = document.getElementById('rainbowMultiplierAlert');
+            const multiplierCountdown = document.getElementById('multiplierCountdown');
+            
+            const canvas = document.getElementById('voidBg');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+            const themeBgGlow = document.getElementById('themeBgGlow');
+            
+            const shopRefreshTimerEl = document.getElementById('shopRefreshTimer');
+            const rerollShopBtn = document.getElementById('rerollShopBtn');
+            const rerollCooldownLabel = document.getElementById('rerollCooldownLabel');
+            const titleShopRow = document.getElementById('titleShopRow');
+            const titleInventoryDeck = document.getElementById('titleInventoryDeck');
+            const equippedTitleBadge = document.getElementById('equippedTitleBadge');
+            const unequipTitleBtn = document.getElementById('unequipTitleBtn');
+            const unlockedCountText = document.getElementById('unlockedCountText');
 
-        function triggerUnlockCutscene(titleText, themeColor, onFinished) {
-            cutsceneGamepassTag.textContent = titleText;
-            cutsceneGamepassTag.className = `text-[10px] font-display font-bold tracking-widest text-${themeColor} bg-${themeColor}/10 border border-${themeColor}/30 px-3 py-1 rounded-full uppercase inline-block animate-pulse`;
-            cutsceneHeader.className = `font-display font-black text-3xl md:text-5xl tracking-widest text-glow uppercase text-${themeColor}`;
-            cutsceneProgress.className = `h-full bg-gradient-to-r from-void-cyan via-${themeColor} to-void-green w-0 transition-all duration-300`;
-            cutsceneRingOuter.className = `absolute w-72 h-72 md:w-96 md:h-96 rounded-full border-2 border-dashed border-${themeColor}/20 animate-[spin_25s_linear_infinite] scale-90`;
-            cutsceneRingInner.className = `absolute w-60 h-60 md:w-80 md:h-80 rounded-full border border-void-purple/30 animate-[spin_12s_linear_infinite_reverse] scale-95`;
-            portalCoreAnomaly.className = `absolute w-28 h-28 rounded-full bg-gradient-to-tr from-void-cyan via-void-purple to-${themeColor} opacity-0 scale-50 blur-xl transition-all duration-1000`;
+            const arcadeLoadingModal = document.getElementById('arcadeLoadingModal');
+            const loadingTimeText = document.getElementById('loadingTimeText');
+            const loadingCircleBar = document.getElementById('loadingCircleBar');
+            const skipLoadingBtn = document.getElementById('skipLoadingBtn');
+            const loadingTerminalLog1 = document.getElementById('loadingTerminalLog1');
+            const loadingTerminalLog2 = document.getElementById('loadingTerminalLog2');
+            const loadingActionContainer = document.getElementById('loadingActionContainer');
+            const launchReadyContainer = document.getElementById('launchReadyContainer');
+            const finalLaunchBtn = document.getElementById('finalLaunchBtn');
 
-            cutsceneOverlay.classList.remove('hidden');
-            setTimeout(() => {
-                cutsceneOverlay.classList.remove('opacity-0');
-                cutsceneOverlay.classList.add('opacity-100');
-            }, 10);
+            const cutsceneOverlay = document.getElementById('cutsceneOverlay');
+            const cutsceneProgress = document.getElementById('cutsceneProgress');
+            const cutsceneHeader = document.getElementById('cutsceneHeader');
+            const cutsceneGamepassTag = document.getElementById('cutsceneGamepassTag');
+            const portalCoreAnomaly = document.getElementById('portalCoreAnomaly');
+            const statusLogLine1 = document.getElementById('statusLogLine1');
+            const statusLogLine2 = document.getElementById('statusLogLine2');
+            const cutsceneRingOuter = document.getElementById('cutsceneRingOuter');
+            const cutsceneRingInner = document.getElementById('cutsceneRingInner');
 
-            playWarpSweepSFX();
+            const spinnerOverlay = document.getElementById('spinnerCutsceneOverlay');
+            const spinnerBacklight = document.getElementById('spinnerBacklight');
+            const spinnerWheelContainer = document.getElementById('spinnerWheelContainer');
+            const spinnerOverlayTag = document.getElementById('spinnerOverlayTag');
+            const spinnerDescription = document.getElementById('spinnerDescription');
 
-            let progress = 0;
-            cutsceneProgress.style.width = `0%`;
-            statusLogLine1.textContent = `> STABILIZING ANOMALOUS CHANNELS...`;
-            statusLogLine1.className = `text-${themeColor}/80`;
-            statusLogLine2.textContent = `> awaiting clearance...`;
+            const suggestionForm = document.getElementById('suggestionForm');
+            const senderNameInput = document.getElementById('senderName');
+            const suggestionContentInput = document.getElementById('suggestionContent');
+            const manualFallbackBox = document.getElementById('manualFallbackBox');
+            const fallbackCopyText = document.getElementById('fallbackCopyText');
+            const copyFallbackBtn = document.getElementById('copyFallbackBtn');
 
-            setTimeout(() => {
-                progress = 25;
-                cutsceneProgress.style.width = `${progress}%`;
-                statusLogLine1.textContent = `> COMPACTING QUANTUM ALGEBRAIC FIELD...`;
-                statusLogLine2.textContent = `> bypass credentials confirmed.`;
-                statusLogLine2.className = "text-white";
-                portalCoreAnomaly.classList.remove('scale-50');
-                portalCoreAnomaly.classList.add('scale-100', 'opacity-30');
-            }, 1000);
+            const synthToggle = document.getElementById('synthToggle');
+            const audioIcon = document.getElementById('audioIcon');
+            const crtToggle = document.getElementById('crtToggle');
+            const crtIcon = document.getElementById('crtIcon');
 
-            setTimeout(() => {
-                progress = 65;
-                cutsceneProgress.style.width = `${progress}%`;
-                statusLogLine1.textContent = `> BROADCASTING RIFT GATEWAY ACCESS VECTORS...`;
-                statusLogLine2.textContent = `> handshaking server endpoints...`;
-                portalCoreAnomaly.classList.remove('opacity-30');
-                portalCoreAnomaly.classList.add('opacity-70', 'blur-2xl');
-            }, 2300);
+            const logoTrigger = document.getElementById('logoTrigger');
+            const adminPanelModal = document.getElementById('adminPanelModal');
+            const closeAdminBtn = document.getElementById('closeAdminBtn');
+            const adminAddOrbies = document.getElementById('adminAddOrbies');
+            const adminUnlockPasses = document.getElementById('adminUnlockPasses');
+            const adminUnlockTitles = document.getElementById('adminUnlockTitles');
+            const adminReset = document.getElementById('adminReset');
 
-            setTimeout(() => {
-                progress = 100;
-                cutsceneProgress.style.width = `${progress}%`;
-                statusLogLine1.textContent = `> TRANSMISSION PATHWAY STABILIZED SECURELY!`;
-                statusLogLine2.textContent = `> ALL SYSTEMS INTEGRATED. UNLOCK SUCCESSFUL.`;
-                statusLogLine2.className = "text-void-green";
-                portalCoreAnomaly.classList.add('scale-150', 'opacity-100');
-                playFinalBurstSFX();
-            }, 3800);
+            const synthDetune = document.getElementById('synthDetune');
+            const synthLfo = document.getElementById('synthLfo');
+            const synthCutoff = document.getElementById('synthCutoff');
+            const synthWaveform = document.getElementById('synthWaveform');
+            const patchOnboardSynthToggle = document.getElementById('patchOnboardSynthToggle');
+            const patchAudioIcon = document.getElementById('patchAudioIcon');
+            const patchAudioLabel = document.getElementById('patchAudioLabel');
 
-            setTimeout(() => {
-                cutsceneOverlay.classList.remove('opacity-100');
-                cutsceneOverlay.classList.add('opacity-0');
+            const pilotLevelText = document.getElementById('pilotLevelText');
+            const xpBarFill = document.getElementById('xpBarFill');
+
+            const mathQuestionText = document.getElementById('mathQuestionText');
+            const mathAnswerInput = document.getElementById('mathAnswerInput');
+            const mathSubmitBtn = document.getElementById('mathSubmitBtn');
+            const mathStreakText = document.getElementById('mathStreakText');
+            const mathFeedbackText = document.getElementById('mathFeedbackText');
+            const generatedCodeDisplay = document.getElementById('generatedCodeDisplay');
+
+            const codeSubmitInput = document.getElementById('codeSubmitInput');
+            const codeSubmitBtn = document.getElementById('codeSubmitBtn');
+
+            // =========================================================================
+            // 3. CONFIGURATIONS & POOLS
+            // =========================================================================
+            const TITLE_RARITIES = {
+                COMMON: { label: "Common", cost: 30, color: "gray-400", border: "border-gray-500/30", bg: "bg-gray-500/10", textGlow: "text-white" },
+                UNCOMMON: { label: "Uncommon", cost: 50, color: "green-400", border: "border-green-500/30", bg: "bg-green-500/10", textGlow: "text-glow-green" },
+                RARE: { label: "Rare", cost: 70, color: "blue-400", border: "border-blue-500/30", bg: "bg-blue-500/10", textGlow: "text-glow" },
+                SUPER_RARE: { label: "Super Rare", cost: 100, color: "cyan-300", border: "border-cyan-400/30", bg: "bg-cyan-400/10", textGlow: "text-glow animate-pulse" },
+                EPIC: { label: "Epic", cost: 120, color: "purple-400", border: "border-purple-500/30", bg: "bg-purple-500/10", textGlow: "text-glow-magenta animate-pulse" },
+                MYTHIC: { label: "Mythic", cost: 150, color: "void-magenta", border: "border-void-magenta/30", bg: "bg-void-magenta/10", textGlow: "text-glow-magenta animate-bounce" },
+                LEGENDARY: { label: "Legendary", cost: 175, color: "void-orange", border: "border-void-orange/30", bg: "bg-void-orange/10", textGlow: "text-glow-orange animate-pulse" },
+                OG: { label: "OG", cost: 250, color: "void-cyan", border: "border-void-cyan/30", bg: "bg-void-cyan/10", textGlow: "text-anim-og font-black" },
+                DIVINE: { label: "Divine", cost: 300, color: "void-gold", border: "border-void-gold/30", bg: "bg-void-gold/10", textGlow: "text-anim-divine font-black drop-shadow-[0_0_10px_rgba(255,183,0,0.8)]" },
+                "6W": { label: "6W", cost: 500, color: "pink-400", border: "border-pink-500/30", bg: "bg-pink-500/10", textGlow: "text-glow-rainbow font-black" },
+                DESIGNER: { label: "Designer", cost: 1000, color: "white", border: "border-white/50", bg: "bg-white/10", textGlow: "text-glow-rainbow font-black drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]" }
+            };
+
+            const TITLE_POOL = [
+                { id: "cadet", name: "CADET", rarity: "COMMON" },
+                { id: "novice", name: "NOVICE", rarity: "COMMON" },
+                { id: "stardust", name: "STAR DUST", rarity: "COMMON" },
+                { id: "pathfinder", name: "PATH FINDER", rarity: "COMMON" },
+                { id: "gridwalker", name: "GRID WALKER", rarity: "COMMON" },
+                { id: "voyager", name: "VOYAGER", rarity: "UNCOMMON" },
+                { id: "spark", name: "SPARK", rarity: "UNCOMMON" },
+                { id: "nodeleaper", name: "NODE LEAPER", rarity: "UNCOMMON" },
+                { id: "vector", name: "VECTOR", rarity: "UNCOMMON" },
+                { id: "pulse", name: "PULSE", rarity: "UNCOMMON" },
+                { id: "riftglider", name: "RIFT GLIDER", rarity: "RARE" },
+                { id: "cosmoskid", name: "COSMOS KID", rarity: "RARE" },
+                { id: "pixelrunner", name: "PIXEL RUNNER", rarity: "RARE" },
+                { id: "cyberscout", name: "CYBER SCOUT", rarity: "RARE" },
+                { id: "matrix", name: "MATRIX", rarity: "RARE" },
+                { id: "velocity", name: "VELOCITY", rarity: "SUPER_RARE" },
+                { id: "sonicjump", name: "SONIC JUMP", rarity: "SUPER_RARE" },
+                { id: "asteroidace", name: "ASTEROID ACE", rarity: "SUPER_RARE" },
+                { id: "nebula", name: "NEBULA", rarity: "SUPER_RARE" },
+                { id: "prism", name: "PRISM", rarity: "SUPER_RARE" },
+                { id: "starlord", name: "STAR LORD", rarity: "EPIC" },
+                { id: "quantumking", name: "QUANTUM KING", rarity: "EPIC" },
+                { id: "techtitan", name: "TECH TITAN", rarity: "EPIC" },
+                { id: "glitchhunter", name: "GLITCH HUNTER", rarity: "EPIC" },
+                { id: "overdrive", name: "OVERDRIVE", rarity: "EPIC" },
+                { id: "supernova", name: "SUPERNOVA", rarity: "MYTHIC" },
+                { id: "chronomage", name: "CHRONO MAGE", rarity: "MYTHIC" },
+                { id: "voidweaver", name: "VOID WEAVER", rarity: "MYTHIC" },
+                { id: "gravitylord", name: "GRAVITY LORD", rarity: "MYTHIC" },
+                { id: "eclipse", name: "ECLIPSE", rarity: "MYTHIC" },
+                { id: "phoenix", name: "PHOENIX", rarity: "LEGENDARY" },
+                { id: "starshifter", name: "STAR SHIFTER", rarity: "LEGENDARY" },
+                { id: "dimensionlord", name: "DIMENSION LORD", rarity: "LEGENDARY" },
+                { id: "apexjumper", name: "APEX JUMPER", rarity: "LEGENDARY" },
+                { id: "infinity", name: "INFINITY", rarity: "LEGENDARY" },
+                { id: "alphapilot", name: "ALPHA PILOT", rarity: "OG" },
+                { id: "oldschool", name: "OLD SCHOOL", rarity: "OG" },
+                { id: "retrolegend", name: "RETRO LEGEND", rarity: "OG" },
+                { id: "firstwave", name: "FIRST WAVE", rarity: "OG" },
+                { id: "classic", name: "CLASSIC", rarity: "OG" },
+                { id: "celestial", name: "CELESTIAL", rarity: "DIVINE" },
+                { id: "cosmossage", name: "COSMOS SAGE", rarity: "DIVINE" },
+                { id: "archon", name: "ARCHON", rarity: "DIVINE" },
+                { id: "stellardeity", name: "STELLAR DEITY", rarity: "DIVINE" },
+                { id: "ethersovereign", name: "ETHER SOVEREIGN", rarity: "DIVINE" },
+                { id: "ultralegend", name: "ULTRA LEGEND", rarity: "6W" },
+                { id: "6wchampion", name: "6W CHAMPION", rarity: "6W" },
+                { id: "matrixweaver", name: "MATRIX WEAVER", rarity: "6W" },
+                { id: "omnipotent", name: "OMNIPOTENT", rarity: "6W" },
+                { id: "grandmaster", name: "GRANDMASTER", rarity: "6W" },
+                { id: "tester", name: "TESTER", rarity: "DESIGNER" },
+                { id: "admin", name: "ADMIN", rarity: "DESIGNER" },
+                { id: "owner", name: "OWNER", rarity: "DESIGNER" },
+                { id: "creator", name: "CREATOR", rarity: "DESIGNER" },
+                { id: "developer", name: "DEVELOPER", rarity: "DESIGNER" }
+            ];
+
+            const terminalLogQuotes = [
+                "Syncing arithmetic matrices...",
+                "Expanding algebraic boundary gates...",
+                "Connecting logic pipelines with rift channels...",
+                "Overclocking quantum processing blocks...",
+                "Decoupling secondary feedback sensors...",
+                "Warp alignment completed successfully."
+            ];
+
+            // =========================================================================
+            // 4. CORE FUNCTIONS
+            // =========================================================================
+            
+            function showToast(title, message, isSuccess = true) {
+                const toast = document.getElementById('toast');
+                if (!toast) return;
+                document.getElementById('toastTitle').innerText = title;
+                document.getElementById('toastMsg').innerText = message;
+                
+                toast.className = 'fixed bottom-6 right-6 z-[110] bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform transition-all duration-300 flex items-center space-x-3 max-w-sm opacity-100 translate-y-0';
+                
                 setTimeout(() => {
-                    cutsceneOverlay.classList.add('hidden');
-                    onFinished();
-                }, 500);
-            }, 5000);
-        }
+                    toast.className = 'fixed bottom-6 right-6 z-[110] bg-void-deep/95 border border-void-cyan rounded-xl p-4 shadow-neon-cyan transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-3 max-w-sm';
+                }, 4000);
+            }
 
-        function startRainbowEvent() {
-            if (doubleMultiplierActive) return; 
-            doubleMultiplierActive = true;
-            rainbowMultiplierAlert.classList.remove('hidden');
-            showToast("Double Gain Event Active! 🌈", "Rainbow Multiplier Activated! All Orbies rewards are doubled for 30s!");
+            function playClickSFX(isSpecial = false) {
+                if (!soundOn || !audioCtx) return;
+                try {
+                    let osc = audioCtx.createOscillator();
+                    let oscGain = audioCtx.createGain();
+                    osc.type = (synthWaveform && synthWaveform.value) ? synthWaveform.value : 'sine'; 
+                    const baseFreq = isSpecial ? 523.25 : 880; 
+                    osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+                    if (isSpecial) {
+                        osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.4);
+                    } else {
+                        osc.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.15);
+                    }
+                    oscGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    oscGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + (isSpecial ? 0.4 : 0.15));
+                    osc.connect(oscGain);
+                    oscGain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + (isSpecial ? 0.5 : 0.2));
+                } catch(e) {}
+            }
 
-            let timeRemaining = 30;
-            multiplierCountdown.textContent = `[${timeRemaining}s]`;
+            function playWarpSweepSFX() {
+                if (!soundOn || !audioCtx) return;
+                try {
+                    let osc = audioCtx.createOscillator();
+                    let oscGain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 3.8);
+                    oscGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                    oscGain.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 2.0);
+                    oscGain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 3.8);
+                    let warpFilter = audioCtx.createBiquadFilter();
+                    warpFilter.type = 'lowpass';
+                    warpFilter.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    warpFilter.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 3.8);
+                    osc.connect(warpFilter);
+                    warpFilter.connect(oscGain);
+                    oscGain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 3.9);
+                } catch(e) {}
+            }
 
-            if (multiplierTimerId) clearInterval(multiplierTimerId);
-            multiplierTimerId = setInterval(() => {
-                timeRemaining--;
-                multiplierCountdown.textContent = `[${timeRemaining}s]`;
-                if (timeRemaining <= 0) {
-                    clearInterval(multiplierTimerId);
-                    doubleMultiplierActive = false;
-                    rainbowMultiplierAlert.classList.add('hidden');
-                    showToast("Event Finished", "Double Orby Multiplier mode has cooled down.");
-                }
-            }, 1000);
-        }
+            function playFinalBurstSFX() {
+                if (!soundOn || !audioCtx) return;
+                try {
+                    const notes = [261.63, 392.00, 523.25, 659.25, 783.99]; 
+                    notes.forEach((freq, idx) => {
+                        setTimeout(() => {
+                            let osc = audioCtx.createOscillator();
+                            let oscGain = audioCtx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                            osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.8);
+                            oscGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                            oscGain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + 1.2);
+                            let burstFilter = audioCtx.createBiquadFilter();
+                            burstFilter.type = 'peaking';
+                            burstFilter.frequency.setValueAtTime(600, audioCtx.currentTime);
+                            osc.connect(burstFilter);
+                            burstFilter.connect(oscGain);
+                            oscGain.connect(audioCtx.destination);
+                            osc.start();
+                            osc.stop(audioCtx.currentTime + 1.3);
+                        }, idx * 60);
+                    });
+                } catch(e) {}
+            }
 
-        function spawnClickText(x, y, label) {
-            const txt = document.createElement('div');
-            txt.className = 'absolute font-display font-extrabold text-sm text-void-gold text-glow-gold z-[60] orb-pop-text select-none';
-            txt.style.left = `${x - 20}px`;
-            txt.style.top = `${y - 10}px`;
-            txt.textContent = label;
-            document.body.appendChild(txt);
-            setTimeout(() => txt.remove(), 1200);
-        }
+            function playUnlockSFX() {
+                if (!soundOn || !audioCtx) return;
+                try {
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; 
+                    notes.forEach((freq, idx) => {
+                        setTimeout(() => {
+                            let osc = audioCtx.createOscillator();
+                            let oscGain = audioCtx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                            oscGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                            oscGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                            osc.connect(oscGain);
+                            oscGain.connect(audioCtx.destination);
+                            osc.start();
+                            osc.stop(audioCtx.currentTime + 0.45);
+                        }, idx * 120);
+                    });
+                } catch(e) {}
+            }
 
-        function spawnOrb(value = 5, isSpecial = false, isRainbow = false) {
-            const orb = document.createElement('div');
-            if (isRainbow) {
-                orb.className = `absolute pointer-events-auto cursor-pointer rounded-full bg-gradient-to-tr from-red-500 via-green-400 to-blue-500 rainbow-orb-glow flex items-center justify-center z-50 transition-transform hover:scale-125 duration-200`;
-                orb.style.width = '35px';
-                orb.style.height = '35px';
-                orb.innerHTML = `<span class="text-[8px] font-display font-black text-white text-center select-none tracking-tight leading-none">2X</span>`;
-            } else {
-                orb.className = `absolute pointer-events-auto cursor-pointer rounded-full bg-gradient-to-tr from-void-gold via-white to-amber-300 gold-orb-glow flex items-center justify-center z-50 transition-transform hover:scale-125 duration-200`;
-                orb.style.width = isSpecial ? '50px' : '22px';
-                orb.style.height = isSpecial ? '50px' : '22px';
-                if (isSpecial) {
-                    orb.innerHTML = `<span class="text-[9px] font-display font-black text-void-deep text-center select-none tracking-tight leading-none">+100</span>`;
+            function startSynth() {
+                try {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    filterNode = audioCtx.createBiquadFilter();
+                    filterNode.type = 'lowpass';
+                    filterNode.frequency.setValueAtTime(synthCutoff ? parseFloat(synthCutoff.value) : 300, audioCtx.currentTime);
+                    filterNode.Q.setValueAtTime(5, audioCtx.currentTime);
+                    gainNode = audioCtx.createGain();
+                    gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                    
+                    const createVoice = (freq, detuneVal) => {
+                        let osc = audioCtx.createOscillator();
+                        osc.type = (synthWaveform && synthWaveform.value) ? synthWaveform.value : 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        osc.detune.setValueAtTime(detuneVal, audioCtx.currentTime);
+                        osc.connect(filterNode);
+                        osc.start();
+                        return osc;
+                    };
+                    
+                    let valDetune = synthDetune ? parseFloat(synthDetune.value) : 10;
+                    createVoice(55, valDetune * -1);
+                    createVoice(110, valDetune);
+                    
+                    let lfo = audioCtx.createOscillator();
+                    let valLfo = synthLfo ? parseFloat(synthLfo.value) : 10;
+                    lfo.frequency.setValueAtTime(valLfo / 100, audioCtx.currentTime);
+                    let lfoGain = audioCtx.createGain();
+                    lfoGain.gain.setValueAtTime(150, audioCtx.currentTime);
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(filterNode.frequency);
+                    lfo.start();
+                    
+                    filterNode.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+                } catch (err) {
+                    console.warn("Audio Context could not initialize.");
                 }
             }
 
-            const startX = Math.random() * (window.innerWidth - 60);
-            const startY = Math.random() * (window.innerHeight - 60);
-            orb.style.left = `${startX}px`;
-            orb.style.top = `${startY}px`;
-
-            let speedX = (Math.random() - 0.5) * 1.5;
-            let speedY = (Math.random() - 0.5) * 1.5;
-            if (isSpecial) {
-                speedX = (Math.random() - 0.5) * 0.8;
-                speedY = (Math.random() - 0.5) * 0.8;
-            }
-
-            let posX = startX;
-            let posY = startY;
-
-            function move() {
-                if (!orb.parentNode) return;
-                posX += speedX;
-                posY += speedY;
-                if (posX <= 0 || posX >= window.innerWidth - 50) speedX *= -1;
-                if (posY <= 0 || posY >= window.innerHeight - 50) speedY *= -1;
-                orb.style.left = `${posX}px`;
-                orb.style.top = `${posY}px`;
-                requestAnimationFrame(move);
-            }
-            requestAnimationFrame(move);
-
-            orb.addEventListener('click', (e) => {
-                e.stopPropagation();
-                e.preventDefault();
-
-                if (isRainbow) {
-                    startRainbowEvent();
-                    playClickSFX(true);
-                    orb.remove();
-                    return;
+            function updateOrbiesDisplay() {
+                if (orbiesCountEl) {
+                    orbiesCountEl.textContent = orbies;
                 }
-
-                let calculatedYield = doubleMultiplierActive ? (value * 2) : value;
-                orbies += calculatedYield;
-                totalOrbyPoints += calculatedYield;
-                updateOrbiesDisplay();
-
-                spawnClickText(e.clientX, e.clientY, `+${calculatedYield} Orbies`);
-                playClickSFX(isSpecial);
-                orb.remove();
-            });
-
-            orbFieldContainer.appendChild(orb);
-
-            setTimeout(() => {
-                if (orb.parentNode) orb.remove();
-            }, 40000);
-        }
-
-        function triggerShopGeneration(force = false) {
-            const now = Date.now();
-            const oneHour = 60 * 60 * 1000;
-
-            if (force || activeShopTitles.length === 0 || (now - lastShopRefresh >= oneHour)) {
-                // Secure Fisher-Yates True Shuffle
-                let poolCopy = [...TITLE_POOL];
-                let shuffled = [];
-                while (shuffled.length < 5 && poolCopy.length > 0) {
-                    let randomIndex = Math.floor(Math.random() * poolCopy.length);
-                    shuffled.push(poolCopy.splice(randomIndex, 1)[0]);
-                }
-                
-                activeShopTitles = shuffled;
-                lastShopRefresh = now;
-                localStorage.setItem('void_shop_titles', JSON.stringify(activeShopTitles));
-                localStorage.setItem('void_last_shop_refresh', lastShopRefresh.toString());
-            }
-            renderShop();
-        }
-
-        function renderShop() {
-            titleShopRow.innerHTML = '';
-            activeShopTitles.forEach((title) => {
-                const config = TITLE_RARITIES[title.rarity];
-                const card = document.createElement('div');
-                const isOwned = unlockedTitles.includes(title.id);
-                
-                card.className = `p-4 border ${config.border} ${config.bg} rounded-2xl flex flex-col justify-between items-center text-center relative group overflow-hidden`;
-                card.innerHTML = `
-                    <div class="mb-3">
-                        <span class="text-[8px] font-display font-black tracking-widest text-${config.color} uppercase block mb-1">${config.label}</span>
-                        <h4 class="font-display font-black text-sm text-white ${config.textGlow}">${title.name}</h4>
-                    </div>
-                    <button data-id="${title.id}" class="buy-title-btn w-full py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-wider transition duration-300 ${
-                        isOwned ? 'bg-white/5 border border-white/10 text-gray-500 cursor-not-allowed' : `bg-${config.color}/10 hover:bg-${config.color} border border-${config.color}/40 text-white hover:text-void-deep shadow-lg hover:shadow-${config.color}/20`
-                    }">
-                        ${isOwned ? 'OWNED' : `${config.cost} ORB`}
-                    </button>
-                `;
-
-                if (!isOwned) {
-                    card.querySelector('.buy-title-btn').addEventListener('click', () => purchaseTitle(title));
-                }
-                titleShopRow.appendChild(card);
-            });
-        }
-
-        function purchaseTitle(title) {
-            const config = TITLE_RARITIES[title.rarity];
-            if (orbies < config.cost) {
-                showToast("Insufficient Orbies!", `Need ${config.cost - orbies} more Orbies to purchase: ${title.name}`);
-                return;
+                localStorage.setItem('void_orbies', orbies);
+                localStorage.setItem('void_total_orby_points', totalOrbyPoints);
             }
 
-            orbies -= config.cost;
-            updateOrbiesDisplay();
+            function renderLevelUI() {
+                if (!pilotLevelText || !xpBarFill) return;
+                pilotLevelText.textContent = pilotLvl;
+                const xpNeeded = pilotLvl * 100;
+                const percent = Math.min(100, (pilotXP / xpNeeded) * 100);
+                xpBarFill.style.width = `${percent}%`;
+            }
 
-            spinnerBacklight.className = `absolute w-80 h-80 rounded-full filter blur-3xl opacity-50 bg-${config.color} transition-all duration-700`;
-            spinnerOverlayTag.className = `text-[9px] font-display font-black tracking-widest px-3 py-1 rounded-full uppercase border border-${config.color}/40 text-${config.color}`;
-            spinnerOverlayTag.textContent = `${config.label} UNLOCK`;
-            spinnerDescription.textContent = `Aligning structural telemetry for @${title.name}...`;
-
-            spinnerOverlay.classList.remove('hidden');
-            setTimeout(() => {
-                spinnerOverlay.classList.remove('opacity-0');
-                spinnerOverlay.classList.add('opacity-100');
-            }, 10);
-
-            let soundCycleCount = 0;
-            const shopTitlesPoolOfRarity = TITLE_POOL.filter(t => t.rarity === title.rarity);
-            let arpeggioInterval = setInterval(() => {
-                const randomItem = shopTitlesPoolOfRarity[Math.floor(Math.random() * shopTitlesPoolOfRarity.length)];
-                spinnerWheelContainer.innerHTML = `<div class="${config.textGlow}">${randomItem.name}</div>`;
-                playClickSFX(false);
-                soundCycleCount++;
-                if (soundCycleCount > 15) {
-                    clearInterval(arpeggioInterval);
-                    spinnerWheelContainer.innerHTML = `<div class="${config.textGlow} scale-110 transition-transform duration-500">${title.name}</div>`;
+            function addXP(amount) {
+                pilotXP += amount;
+                const xpNeeded = pilotLvl * 100;
+                if (pilotXP >= xpNeeded) {
+                    pilotXP -= xpNeeded;
+                    pilotLvl++;
+                    showToast("Level Up! 🌟", `You reached Level ${pilotLvl}! Enjoy advanced cosmic permissions.`);
                     playUnlockSFX();
-
-                    setTimeout(() => {
-                        spinnerOverlay.classList.remove('opacity-100');
-                        spinnerOverlay.classList.add('opacity-0');
-                        setTimeout(() => spinnerOverlay.classList.add('hidden'), 300);
-
-                        unlockedTitles.push(title.id);
-                        localStorage.setItem('void_unlocked_titles', JSON.stringify(unlockedTitles));
-                        
-                        activeTitleId = title.id;
-                        localStorage.setItem('void_active_title', activeTitleId);
-
-                        renderShop();
-                        renderInventory();
-                        showToast("Title Unlocked! 🏅", `You have equipped the title: @${title.name}`);
-                    }, 1800);
                 }
-            }, 100);
-        }
-
-        function renderInventory() {
-            titleInventoryDeck.innerHTML = '';
-            unlockedCountText.textContent = `${unlockedTitles.length}/${TITLE_POOL.length}`;
-
-            if (unlockedTitles.length === 0) {
-                titleInventoryDeck.innerHTML = `<p class="text-[10px] text-gray-500 italic text-center py-4">Collect titles in the shop to show off here.</p>`;
-                equippedTitleBadge.classList.add('hidden');
-                applyEquippedTitleTheme('COMMON');
-                return;
+                localStorage.setItem('void_pilot_level', pilotLvl);
+                localStorage.setItem('void_pilot_xp', pilotXP);
+                renderLevelUI();
             }
 
-            unlockedTitles.forEach((id) => {
-                const item = TITLE_POOL.find(t => t.id === id);
-                if (!item) return;
-
-                const config = TITLE_RARITIES[item.rarity];
-                const isActive = activeTitleId === id;
-                const pill = document.createElement('button');
+            function applyEquippedTitleTheme(rarity) {
+                currentThemeRarity = rarity || 'COMMON';
                 
-                pill.className = `w-full p-2.5 rounded-xl text-left text-xs font-display font-bold border transition duration-200 flex items-center justify-between ${
-                    isActive ? `border-${config.color} bg-${config.color}/10 text-white` : 'border-white/5 bg-void-deep/40 text-gray-400 hover:border-white/20'
-                }`;
-
-                pill.innerHTML = `
-                    <span class="${config.textGlow}">@${item.name}</span>
-                    <span class="text-[8px] uppercase opacity-75">${isActive ? 'Active' : 'Equip'}</span>
-                `;
-
-                pill.addEventListener('click', () => {
-                    activeTitleId = id;
-                    localStorage.setItem('void_active_title', activeTitleId);
-                    renderInventory();
-                    showToast("Title Equipped! 🏅", `Display updated to: @${item.name}`);
-                });
-
-                titleInventoryDeck.appendChild(pill);
-            });
-
-            const currentActive = TITLE_POOL.find(t => t.id === activeTitleId);
-            if (currentActive) {
-                const config = TITLE_RARITIES[currentActive.rarity];
-                equippedTitleBadge.className = `flex items-center px-3 py-1.5 rounded-lg border border-${config.color}/30 bg-${config.color}/10 text-[10px] font-display font-black tracking-wide ${config.textGlow}`;
-                equippedTitleBadge.textContent = `@${currentActive.name}`;
-                equippedTitleBadge.classList.remove('hidden');
-                
-                applyEquippedTitleTheme(currentActive.rarity);
-            } else {
-                equippedTitleBadge.classList.add('hidden');
-                applyEquippedTitleTheme('COMMON');
-            }
-        }
-
-        function checkRerollTimer() {
-            const now = Date.now();
-            const cooldownDuration = 30 * 60 * 1000; // 30 minutes
-            const elapsed = now - lastRerollTime;
-            const remaining = cooldownDuration - elapsed;
-
-            if (lastRerollTime > 0 && remaining > 0) {
-                const minutes = Math.floor(remaining / 60000);
-                const seconds = Math.floor((remaining % 60000) / 1000);
-                rerollCooldownLabel.textContent = `[${minutes}m ${seconds}s]`;
-                rerollShopBtn.disabled = true;
-                
-                // Swap classes to disabled state safely
-                rerollShopBtn.classList.remove('bg-void-indigo', 'hover:bg-void-purple', 'text-void-cyan');
-                rerollShopBtn.classList.add('bg-void-deep/60', 'text-gray-500', 'cursor-not-allowed');
-            } else {
-                rerollCooldownLabel.textContent = "";
-                rerollShopBtn.disabled = false;
-                
-                // Swap classes to active state safely
-                rerollShopBtn.classList.remove('bg-void-deep/60', 'text-gray-500', 'cursor-not-allowed');
-                rerollShopBtn.classList.add('bg-void-indigo', 'hover:bg-void-purple', 'text-void-cyan');
-            }
-        }
-
-        function initiateGameLoading(url) {
-            currentRedirectUrl = url;
-            activeLoadDurationRemaining = 30;
-            
-            arcadeLoadingModal.classList.remove('hidden');
-            document.body.style.overflow = 'hidden'; 
-            
-            updateLoadingUI();
-            
-            if (activeLoadingTimer) clearInterval(activeLoadingTimer);
-            activeLoadingTimer = setInterval(() => {
-                activeLoadDurationRemaining--;
-                
-                if (activeLoadDurationRemaining % 4 === 0) {
-                    loadingTerminalLog1.textContent = `> ${terminalLogQuotes[Math.floor(Math.random() * terminalLogQuotes.length)]}`;
-                    loadingTerminalLog2.textContent = `> Latency variance bypass at: ${(Math.random() * 5).toFixed(2)}ms`;
+                if (particles && particles.length > 0) {
+                    particles.forEach(p => p.resetColorByTheme());
                 }
 
-                if (activeLoadDurationRemaining <= 0) {
-                    completeLoadingRedirect();
-                } else {
-                    updateLoadingUI();
-                }
-            }, 1000);
-
-            showToast("Loading Sequence Online ⚙️", "Initializing secure connection buffers. Complete loading before launching.");
-        }
-
-        function updateLoadingUI() {
-            loadingTimeText.textContent = `${activeLoadDurationRemaining}s`;
-            const radius = 45;
-            const circumference = 2 * Math.PI * radius;
-            const offset = circumference - (activeLoadDurationRemaining / 30) * circumference;
-            loadingCircleBar.style.strokeDasharray = circumference;
-            loadingCircleBar.style.strokeDashoffset = offset;
-        }
-
-        function completeLoadingRedirect() {
-            clearInterval(activeLoadingTimer);
-            activeLoadingTimer = null;
-            
-            loadingTimeText.textContent = "OK";
-            loadingCircleBar.style.strokeDashoffset = 0;
-            loadingCircleBar.style.stroke = "#00ff66"; 
-
-            loadingTerminalLog1.textContent = "> COMPILATION COMPLETE.";
-            loadingTerminalLog2.textContent = "> GATEWAY OPEN. AWAITING PILOT.";
-            loadingTerminalLog1.classList.replace('text-gray-500', 'text-void-green');
-            loadingTerminalLog2.classList.replace('text-gray-500', 'text-white');
-            
-            loadingActionContainer.classList.add('hidden');
-            launchReadyContainer.classList.remove('hidden');
-            
-            playFinalBurstSFX();
-            showToast("Connection Stabilized! ✔", "Gateway open. Click ENTER PORTAL to launch.");
-        }
-
-        function applyEquippedTitleTheme(rarity) {
-            currentThemeRarity = rarity || 'COMMON';
-            
-            if (particles && particles.length > 0) {
-                particles.forEach(p => p.resetColorByTheme());
-            }
-
-            let glowGradient = 'radial-gradient(circle at center, rgba(128, 90, 213, 0.15) 0%, transparent 70%)';
-            switch(currentThemeRarity) {
-                case 'COMMON': glowGradient = 'radial-gradient(circle at center, rgba(74, 85, 104, 0.15) 0%, transparent 70%)'; break;
-                case 'UNCOMMON': glowGradient = 'radial-gradient(circle at center, rgba(56, 161, 105, 0.25) 0%, transparent 70%)'; break;
-                case 'RARE': glowGradient = 'radial-gradient(circle at center, rgba(49, 130, 206, 0.25) 0%, transparent 70%)'; break;
-                case 'SUPER_RARE': glowGradient = 'radial-gradient(circle at center, rgba(0, 243, 255, 0.25) 0%, transparent 70%)'; break;
-                case 'EPIC': glowGradient = 'radial-gradient(circle at center, rgba(128, 90, 213, 0.25) 0%, transparent 70%)'; break;
-                case 'MYTHIC': glowGradient = 'radial-gradient(circle at center, rgba(217, 17, 127, 0.25) 0%, transparent 70%)'; break;
-                case 'LEGENDARY': glowGradient = 'radial-gradient(circle at center, rgba(255, 102, 0, 0.25) 0%, transparent 70%)'; break;
-                case 'OG': glowGradient = 'radial-gradient(circle at center, rgba(0, 243, 255, 0.15) 0%, rgba(217, 17, 127, 0.15) 50%, transparent 70%)'; break;
-                case 'DIVINE': glowGradient = 'radial-gradient(circle at center, rgba(255, 183, 0, 0.3) 0%, transparent 70%)'; break;
-                case '6W': glowGradient = 'radial-gradient(circle at center, rgba(255, 255, 255, 0.2) 0%, transparent 70%)'; break;
-            }
-
-            themeBgGlow.style.background = glowGradient;
-            if (currentThemeRarity === '6W') {
-                themeBgGlow.style.animation = 'rainbowSpin 6s linear infinite';
-            } else {
-                themeBgGlow.style.animation = 'none';
-                themeBgGlow.style.filter = 'none';
-            }
-        }
-
-
-        // =========================================================================
-        // 6. CANVAS PARTICLE SYSTEM CLASS
-        // =========================================================================
-        class Particle {
-            constructor() {
-                this.x = Math.random() * window.innerWidth;
-                this.y = Math.random() * document.documentElement.scrollHeight;
-                this.size = Math.random() * 2 + 0.5;
-                this.speedX = (Math.random() - 0.5) * 0.4;
-                this.speedY = (Math.random() - 0.5) * 0.4;
-                this.opacity = Math.random() * 0.5 + 0.2;
-                this.resetColorByTheme();
-            }
-
-            resetColorByTheme() {
+                let glowGradient = 'radial-gradient(circle at center, rgba(128, 90, 213, 0.15) 0%, transparent 70%)';
                 switch(currentThemeRarity) {
-                    case 'COMMON': this.color = Math.random() > 0.5 ? '#718096' : '#4a5568'; break;
-                    case 'UNCOMMON': this.color = Math.random() > 0.5 ? '#48bb78' : '#38a169'; break;
-                    case 'RARE': this.color = Math.random() > 0.5 ? '#4299e1' : '#3182ce'; break;
-                    case 'SUPER_RARE': this.color = Math.random() > 0.5 ? '#00f3ff' : '#00b4d8'; break;
-                    case 'EPIC': this.color = Math.random() > 0.5 ? '#9f7aea' : '#805ad5'; break;
-                    case 'MYTHIC': this.color = Math.random() > 0.5 ? '#d9117f' : '#b80f6c'; break;
-                    case 'LEGENDARY': this.color = Math.random() > 0.5 ? '#ff6600' : '#dd5500'; break;
-                    case 'OG': this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f'; break;
-                    case 'DIVINE': this.color = Math.random() > 0.5 ? '#ffb700' : '#dd9900'; break;
-                    case '6W':
-                        const colors = ['#ff0055', '#00f3ff', '#00ff66', '#ffb700', '#9f7aea'];
-                        this.color = colors[Math.floor(Math.random() * colors.length)];
-                        break;
-                    default:
-                        this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f';
+                    case 'COMMON': glowGradient = 'radial-gradient(circle at center, rgba(74, 85, 104, 0.15) 0%, transparent 70%)'; break;
+                    case 'UNCOMMON': glowGradient = 'radial-gradient(circle at center, rgba(56, 161, 105, 0.25) 0%, transparent 70%)'; break;
+                    case 'RARE': glowGradient = 'radial-gradient(circle at center, rgba(49, 130, 206, 0.25) 0%, transparent 70%)'; break;
+                    case 'SUPER_RARE': glowGradient = 'radial-gradient(circle at center, rgba(0, 243, 255, 0.25) 0%, transparent 70%)'; break;
+                    case 'EPIC': glowGradient = 'radial-gradient(circle at center, rgba(128, 90, 213, 0.25) 0%, transparent 70%)'; break;
+                    case 'MYTHIC': glowGradient = 'radial-gradient(circle at center, rgba(217, 17, 127, 0.25) 0%, transparent 70%)'; break;
+                    case 'LEGENDARY': glowGradient = 'radial-gradient(circle at center, rgba(255, 102, 0, 0.25) 0%, transparent 70%)'; break;
+                    case 'OG': glowGradient = 'radial-gradient(circle at center, rgba(0, 243, 255, 0.15) 0%, rgba(217, 17, 127, 0.15) 50%, transparent 70%)'; break;
+                    case 'DIVINE': glowGradient = 'radial-gradient(circle at center, rgba(255, 183, 0, 0.3) 0%, transparent 70%)'; break;
+                    case '6W': glowGradient = 'radial-gradient(circle at center, rgba(255, 255, 255, 0.2) 0%, transparent 70%)'; break;
+                    case 'DESIGNER': glowGradient = 'radial-gradient(circle at center, rgba(255, 255, 255, 0.35) 0%, transparent 70%)'; break;
+                }
+
+                if (themeBgGlow) {
+                    themeBgGlow.style.background = glowGradient;
+                    if (currentThemeRarity === '6W' || currentThemeRarity === 'DESIGNER') {
+                        themeBgGlow.style.animation = 'rainbowSpin 6s linear infinite';
+                    } else {
+                        themeBgGlow.style.animation = 'none';
+                        themeBgGlow.style.filter = 'none';
+                    }
                 }
             }
 
-            draw() {
-                ctx.save();
-                ctx.globalAlpha = this.opacity;
-                ctx.fillStyle = this.color;
-                if (currentThemeRarity === 'DIVINE' || currentThemeRarity === '6W') {
-                    ctx.shadowBlur = 5;
-                    ctx.shadowColor = this.color;
-                }
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+            function renderQuests() {
+                const container = document.getElementById('questContainer');
+                if (!container) return;
+                container.innerHTML = '';
+
+                Object.keys(questProgress).forEach(key => {
+                    const quest = questProgress[key];
+                    const isComplete = quest.current >= quest.target;
+                    const percent = Math.min(100, (quest.current / quest.target) * 100);
+
+                    const card = document.createElement('div');
+                    card.className = `p-4 rounded-2xl border flex flex-col justify-between transition-all duration-300 ${
+                        quest.claimed ? 'bg-white/5 border-white/10 opacity-60' : 
+                        isComplete ? 'bg-void-cyan/10 border-void-cyan/50 shadow-neon-cyan animate-pulse' : 'bg-void-deep/80 border-white/10'
+                    }`;
+
+                    let actionHtml = '';
+                    if (quest.claimed) {
+                        actionHtml = `<span class="text-xs font-bold text-gray-500 uppercase tracking-widest"><i class="fa-solid fa-check-double mr-1"></i> Claimed</span>`;
+                    } else if (isComplete) {
+                        actionHtml = `<button onclick="window.claimQuest('${key}')" class="w-full py-1.5 bg-void-cyan hover:bg-white text-void-deep font-display font-bold text-[10px] rounded-lg shadow-neon-cyan transition duration-300 uppercase tracking-wider">CLAIM +${quest.reward} ORBIES</button>`;
+                    } else {
+                        actionHtml = `
+                            <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden mt-1 border border-white/5">
+                                <div class="h-full bg-void-cyan transition-all duration-500" style="width: ${percent}%"></div>
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = `
+                        <div class="mb-3">
+                            <div class="flex justify-between items-start mb-1">
+                                <span class="text-xs text-gray-300 font-medium">${quest.desc}</span>
+                                <span class="text-[10px] font-display font-black text-void-gold bg-void-gold/10 px-2 py-0.5 rounded border border-void-gold/30">+${quest.reward}</span>
+                            </div>
+                            <span class="text-xs font-display font-bold ${isComplete ? 'text-void-cyan' : 'text-gray-500'}">${quest.current} / ${quest.target}</span>
+                        </div>
+                        <div class="mt-auto">
+                            ${actionHtml}
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
             }
 
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
+            function saveQuests() {
+                localStorage.setItem('void_quest_progress', JSON.stringify(questProgress));
+                renderQuests();
+            }
 
-                if (mouse.x && mouse.y) {
-                    let dx = mouse.x - this.x;
-                    let dy = mouse.y - this.y;
-                    let distance = Math.sqrt(dx * dx + dy * dy);
-                    if (distance < mouse.radius) {
-                        let force = (mouse.radius - distance) / mouse.radius;
-                        this.x -= dx * force * 0.02;
-                        this.y -= dy * force * 0.02;
+            function updateQuest(type, amount) {
+                if (!questProgress[type]) return;
+                if (questProgress[type].current < questProgress[type].target) {
+                    questProgress[type].current = Math.min(questProgress[type].current + amount, questProgress[type].target);
+                    saveQuests();
+                }
+            }
+
+            function checkDailyQuests() {
+                const todayStr = new Date().toDateString();
+                let currentQuestDate = localStorage.getItem('void_quest_date');
+                
+                if (currentQuestDate !== todayStr) {
+                    questProgress = JSON.parse(JSON.stringify(defaultQuests));
+                    localStorage.setItem('void_quest_date', todayStr);
+                    saveQuests();
+                    
+                    if (currentQuestDate !== null && currentQuestDate !== '') {
+                        showToast("Daily Directives Reset!", "New missions are available today.");
+                    }
+                } else {
+                    questProgress = { ...defaultQuests, ...questProgress };
+                }
+            }
+
+            window.claimQuest = function(key) {
+                if (questProgress[key] && questProgress[key].current >= questProgress[key].target && !questProgress[key].claimed) {
+                    questProgress[key].claimed = true;
+                    orbies += questProgress[key].reward;
+                    totalOrbyPoints += questProgress[key].reward;
+                    updateOrbiesDisplay();
+                    saveQuests();
+                    addXP(50);
+                    playClickSFX(true);
+                    showToast("Quest Completed! 🏆", `Claimed ${questProgress[key].reward} Orbies and +50 XP!`);
+                }
+            };
+
+            function checkGamepassLocks() {
+                if (unlockedOG) {
+                    if (lockVoidJump) lockVoidJump.classList.add('hidden');
+                } else {
+                    if (lockVoidJump) lockVoidJump.classList.remove('hidden');
+                }
+
+                if (unlockedEA) {
+                    if (lockCyberSlime) lockCyberSlime.classList.add('hidden');
+                    if (lockMathArena) lockMathArena.classList.add('hidden');
+                } else {
+                    if (lockCyberSlime) lockCyberSlime.classList.remove('hidden');
+                    if (lockMathArena) lockMathArena.classList.remove('hidden');
+                }
+            }
+
+            function triggerUnlockCutscene(titleText, themeColor, onFinished) {
+                if (!cutsceneOverlay) return;
+                if (cutsceneGamepassTag) {
+                    cutsceneGamepassTag.textContent = titleText;
+                    cutsceneGamepassTag.className = `text-[10px] font-display font-bold tracking-widest text-${themeColor} bg-${themeColor}/10 border border-${themeColor}/30 px-3 py-1 rounded-full uppercase inline-block animate-pulse`;
+                }
+                if (cutsceneHeader) cutsceneHeader.className = `font-display font-black text-3xl md:text-5xl tracking-widest text-glow uppercase text-${themeColor}`;
+                if (cutsceneProgress) cutsceneProgress.className = `h-full bg-gradient-to-r from-void-cyan via-${themeColor} to-void-green w-0 transition-all duration-300`;
+                if (cutsceneRingOuter) cutsceneRingOuter.className = `absolute w-72 h-72 md:w-96 md:h-96 rounded-full border-2 border-dashed border-${themeColor}/20 animate-[spin_25s_linear_infinite] scale-90`;
+                if (cutsceneRingInner) cutsceneRingInner.className = `absolute w-60 h-60 md:w-80 md:h-80 rounded-full border border-void-purple/30 animate-[spin_12s_linear_infinite_reverse] scale-95`;
+                if (portalCoreAnomaly) portalCoreAnomaly.className = `absolute w-28 h-28 rounded-full bg-gradient-to-tr from-void-cyan via-void-purple to-${themeColor} opacity-0 scale-50 blur-xl transition-all duration-1000`;
+
+                cutsceneOverlay.classList.remove('hidden');
+                setTimeout(() => {
+                    cutsceneOverlay.classList.remove('opacity-0');
+                    cutsceneOverlay.classList.add('opacity-100');
+                }, 10);
+
+                playWarpSweepSFX();
+
+                let progress = 0;
+                if (cutsceneProgress) cutsceneProgress.style.width = `0%`;
+                if (statusLogLine1) {
+                    statusLogLine1.textContent = `> STABILIZING ANOMALOUS CHANNELS...`;
+                    statusLogLine1.className = `text-${themeColor}/80`;
+                }
+                if (statusLogLine2) statusLogLine2.textContent = `> awaiting clearance...`;
+
+                setTimeout(() => {
+                    progress = 25;
+                    if (cutsceneProgress) cutsceneProgress.style.width = `${progress}%`;
+                    if (statusLogLine1) statusLogLine1.textContent = `> COMPACTING QUANTUM ALGEBRAIC FIELD...`;
+                    if (statusLogLine2) {
+                        statusLogLine2.textContent = `> bypass credentials confirmed.`;
+                        statusLogLine2.className = "text-white";
+                    }
+                    if (portalCoreAnomaly) {
+                        portalCoreAnomaly.classList.remove('scale-50');
+                        portalCoreAnomaly.classList.add('scale-100', 'opacity-30');
+                    }
+                }, 1000);
+
+                setTimeout(() => {
+                    progress = 65;
+                    if (cutsceneProgress) cutsceneProgress.style.width = `${progress}%`;
+                    if (statusLogLine1) statusLogLine1.textContent = `> BROADCASTING RIFT GATEWAY ACCESS VECTORS...`;
+                    if (statusLogLine2) statusLogLine2.textContent = `> handshaking server endpoints...`;
+                    if (portalCoreAnomaly) {
+                        portalCoreAnomaly.classList.remove('opacity-30');
+                        portalCoreAnomaly.classList.add('opacity-70', 'blur-2xl');
+                    }
+                }, 2300);
+
+                setTimeout(() => {
+                    progress = 100;
+                    if (cutsceneProgress) cutsceneProgress.style.width = `${progress}%`;
+                    if (statusLogLine1) statusLogLine1.textContent = `> TRANSMISSION PATHWAY STABILIZED SECURELY!`;
+                    if (statusLogLine2) {
+                        statusLogLine2.textContent = `> ALL SYSTEMS INTEGRATED. UNLOCK SUCCESSFUL.`;
+                        statusLogLine2.className = "text-void-green";
+                    }
+                    if (portalCoreAnomaly) portalCoreAnomaly.classList.add('scale-150', 'opacity-100');
+                    playFinalBurstSFX();
+                }, 3800);
+
+                setTimeout(() => {
+                    cutsceneOverlay.classList.remove('opacity-100');
+                    cutsceneOverlay.classList.add('opacity-0');
+                    setTimeout(() => {
+                        cutsceneOverlay.classList.add('hidden');
+                        if (onFinished) onFinished();
+                    }, 500);
+                }, 5000);
+            }
+
+            function startRainbowEvent() {
+                if (doubleMultiplierActive) return; 
+                doubleMultiplierActive = true;
+                if(rainbowMultiplierAlert) rainbowMultiplierAlert.classList.remove('hidden');
+                showToast("Double Gain Event Active! 🌈", "Rainbow Multiplier Activated! All Orbies rewards are doubled for 30s!");
+
+                let timeRemaining = 30;
+                if(multiplierCountdown) multiplierCountdown.textContent = `[${timeRemaining}s]`;
+
+                if (multiplierTimerId) clearInterval(multiplierTimerId);
+                multiplierTimerId = setInterval(() => {
+                    timeRemaining--;
+                    if(multiplierCountdown) multiplierCountdown.textContent = `[${timeRemaining}s]`;
+                    if (timeRemaining <= 0) {
+                        clearInterval(multiplierTimerId);
+                        doubleMultiplierActive = false;
+                        if(rainbowMultiplierAlert) rainbowMultiplierAlert.classList.add('hidden');
+                        showToast("Event Finished", "Double Orby Multiplier mode has cooled down.");
+                    }
+                }, 1000);
+            }
+
+            function spawnClickText(x, y, label) {
+                const txt = document.createElement('div');
+                txt.className = 'absolute font-display font-extrabold text-sm text-void-gold text-glow-gold z-[60] orb-pop-text select-none';
+                txt.style.left = `${x - 20}px`;
+                txt.style.top = `${y - 10}px`;
+                txt.textContent = label;
+                document.body.appendChild(txt);
+                setTimeout(() => txt.remove(), 1200);
+            }
+
+            function spawnOrb(value = 5, isSpecial = false, isRainbow = false) {
+                const orb = document.createElement('div');
+                if (isRainbow) {
+                    orb.className = `absolute pointer-events-auto cursor-pointer rounded-full bg-gradient-to-tr from-red-500 via-green-400 to-blue-500 rainbow-orb-glow flex items-center justify-center z-50 transition-transform hover:scale-125 duration-200`;
+                    orb.style.width = '35px';
+                    orb.style.height = '35px';
+                    orb.innerHTML = `<span class="text-[8px] font-display font-black text-white text-center select-none tracking-tight leading-none">2X</span>`;
+                } else {
+                    orb.className = `absolute pointer-events-auto cursor-pointer rounded-full bg-gradient-to-tr from-void-gold via-white to-amber-300 gold-orb-glow flex items-center justify-center z-50 transition-transform hover:scale-125 duration-200`;
+                    orb.style.width = isSpecial ? '50px' : '22px';
+                    orb.style.height = isSpecial ? '50px' : '22px';
+                    if (isSpecial) {
+                        orb.innerHTML = `<span class="text-[9px] font-display font-black text-void-deep text-center select-none tracking-tight leading-none">+100</span>`;
                     }
                 }
 
-                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
-                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
-            }
-        }
+                const startX = Math.random() * (window.innerWidth - 60);
+                const startY = Math.random() * (window.innerHeight - 60);
+                orb.style.left = `${startX}px`;
+                orb.style.top = `${startY}px`;
 
-        function initParticles() {
-            particles = [];
-            const numParticles = Math.min((canvas.width * canvas.height) / 10000, 200);
-            for (let i = 0; i < numParticles; i++) {
-                particles.push(new Particle());
-            }
-        }
+                let speedX = (Math.random() - 0.5) * 1.5;
+                let speedY = (Math.random() - 0.5) * 1.5;
+                if (isSpecial) {
+                    speedX = (Math.random() - 0.5) * 0.8;
+                    speedY = (Math.random() - 0.5) * 0.8;
+                }
 
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = document.documentElement.scrollHeight;
-        }
+                let posX = startX;
+                let posY = startY;
 
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
-            requestAnimationFrame(animate);
-        }
+                function move() {
+                    if (!orb.parentNode) return;
+                    posX += speedX;
+                    posY += speedY;
+                    if (posX <= 0 || posX >= window.innerWidth - 50) speedX *= -1;
+                    if (posY <= 0 || posY >= window.innerHeight - 50) speedY *= -1;
+                    orb.style.left = `${posX}px`;
+                    orb.style.top = `${posY}px`;
+                    requestAnimationFrame(move);
+                }
+                requestAnimationFrame(move);
 
-        // =========================================================================
-        // 7. EVENT LISTENERS
-        // =========================================================================
-        document.getElementById('unlockOGBtn').addEventListener('click', () => {
-            if (orbies >= 150) { 
-                orbies -= 150;
-                updateOrbiesDisplay();
-                triggerUnlockCutscene("O.G. Status", "void-cyan", () => {
-                    unlockedOG = true;
-                    localStorage.setItem('void_gamepass_og', 'true');
-                    checkGamepassLocks();
-                    showToast("O.G. Status Unlocked! 🚀", "Void Jump portal is permanently accessible now.");
-                    playUnlockSFX();
-                });
-            } else {
-                showToast("Insufficient Orbies!", "Need " + (150 - orbies) + " more Orbies. Catch floating gold anomalies in the background!");
-            }
-        });
+                orb.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
 
-        document.querySelectorAll('.unlockEABtn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (orbies >= 150) { 
-                    orbies -= 150;
+                    if (isRainbow) {
+                        startRainbowEvent();
+                        playClickSFX(true);
+                        orb.remove();
+                        return;
+                    }
+
+                    let calculatedYield = doubleMultiplierActive ? (value * 2) : value;
+                    orbies += calculatedYield;
+                    totalOrbyPoints += calculatedYield;
                     updateOrbiesDisplay();
-                    triggerUnlockCutscene("Early Access", "void-magenta", () => {
+                    
+                    updateQuest('orbies', calculatedYield);
+
+                    spawnClickText(e.clientX, e.clientY, `+${calculatedYield} Orbies`);
+                    playClickSFX(isSpecial);
+                    orb.remove();
+                });
+
+                if (orbFieldContainer) orbFieldContainer.appendChild(orb);
+
+                setTimeout(() => {
+                    if (orb.parentNode) orb.remove();
+                }, 40000);
+            }
+
+            function getRandomRarityByWeight() {
+                const chances = [
+                    { rarity: 'COMMON', weight: 800 },
+                    { rarity: 'UNCOMMON', weight: 750 },
+                    { rarity: 'RARE', weight: 550 },
+                    { rarity: 'SUPER_RARE', weight: 470 },
+                    { rarity: 'EPIC', weight: 300 },
+                    { rarity: 'MYTHIC', weight: 200 },
+                    { rarity: 'LEGENDARY', weight: 150 },
+                    { rarity: 'OG', weight: 100 },
+                    { rarity: 'DIVINE', weight: 50 },
+                    { rarity: '6W', weight: 10 },
+                    { rarity: 'DESIGNER', weight: 1 }
+                ];
+                
+                let totalWeight = chances.reduce((sum, item) => sum + item.weight, 0);
+                let randomNum = Math.random() * totalWeight;
+                
+                for (let i = 0; i < chances.length; i++) {
+                    if (randomNum < chances[i].weight) return chances[i].rarity;
+                    randomNum -= chances[i].weight;
+                }
+                return 'COMMON';
+            }
+
+            function triggerShopGeneration(force = false) {
+                const now = Date.now();
+                const oneHour = 60 * 60 * 1000;
+
+                if (force || activeShopTitles.length === 0 || (now - lastShopRefresh >= oneHour)) {
+                    let newShop = [];
+                    let attempts = 0;
+                    
+                    // Roll 5 unique titles based on weighted probabilities
+                    while(newShop.length < 5 && attempts < 250) {
+                        let selectedRarity = getRandomRarityByWeight();
+                        let poolOfRarity = TITLE_POOL.filter(t => t.rarity === selectedRarity);
+                        
+                        if (poolOfRarity.length > 0) {
+                            let randomTitle = poolOfRarity[Math.floor(Math.random() * poolOfRarity.length)];
+                            // Ensure uniqueness in the shop slots
+                            if (!newShop.find(t => t.id === randomTitle.id)) {
+                                newShop.push(randomTitle);
+                            }
+                        }
+                        attempts++;
+                    }
+
+                    // Fallback fill to guarantee 5 slots if extremely unlucky rolls occur
+                    if (newShop.length < 5) {
+                        let poolCopy = [...TITLE_POOL].filter(t => !newShop.find(nt => nt.id === t.id));
+                        poolCopy.sort(() => 0.5 - Math.random());
+                        newShop.push(...poolCopy.slice(0, 5 - newShop.length));
+                    }
+                    
+                    activeShopTitles = newShop;
+                    lastShopRefresh = now;
+                    localStorage.setItem('void_shop_titles', JSON.stringify(activeShopTitles));
+                    localStorage.setItem('void_last_shop_refresh', lastShopRefresh.toString());
+                }
+                renderShop();
+            }
+
+            function renderShop() {
+                if (!titleShopRow) return;
+                titleShopRow.innerHTML = '';
+                activeShopTitles.forEach((title) => {
+                    const config = TITLE_RARITIES[title.rarity];
+                    const card = document.createElement('div');
+                    const isOwned = unlockedTitles.includes(title.id);
+                    
+                    card.className = `p-4 border ${config.border} ${config.bg} rounded-2xl flex flex-col justify-between items-center text-center relative group overflow-hidden`;
+                    card.innerHTML = `
+                        <div class="mb-3">
+                            <span class="text-[8px] font-display font-black tracking-widest text-${config.color} uppercase block mb-1">${config.label}</span>
+                            <h4 class="font-display font-black text-sm text-white ${config.textGlow}">${title.name}</h4>
+                        </div>
+                        <button data-id="${title.id}" class="buy-title-btn w-full py-1.5 rounded-lg text-[10px] font-display font-bold uppercase tracking-wider transition duration-300 ${
+                            isOwned ? 'bg-white/5 border border-white/10 text-gray-500 cursor-not-allowed' : `bg-${config.color}/10 hover:bg-${config.color} border border-${config.color}/40 text-white hover:text-void-deep shadow-lg hover:shadow-${config.color}/20`
+                        }">
+                            ${isOwned ? 'OWNED' : `${config.cost} ORB`}
+                        </button>
+                    `;
+
+                    if (!isOwned) {
+                        card.querySelector('.buy-title-btn').addEventListener('click', () => purchaseTitle(title));
+                    }
+                    titleShopRow.appendChild(card);
+                });
+            }
+
+            function purchaseTitle(title) {
+                const config = TITLE_RARITIES[title.rarity];
+                if (orbies < config.cost) {
+                    showToast("Insufficient Orbies!", `Need ${config.cost - orbies} more Orbies to purchase: ${title.name}`);
+                    return;
+                }
+
+                orbies -= config.cost;
+                updateOrbiesDisplay();
+
+                if (spinnerBacklight) spinnerBacklight.className = `absolute w-80 h-80 rounded-full filter blur-3xl opacity-50 bg-${config.color} transition-all duration-700`;
+                if (spinnerOverlayTag) {
+                    spinnerOverlayTag.className = `text-[9px] font-display font-black tracking-widest px-3 py-1 rounded-full uppercase border border-${config.color}/40 text-${config.color}`;
+                    spinnerOverlayTag.textContent = `${config.label} UNLOCK`;
+                }
+                if (spinnerDescription) spinnerDescription.textContent = `Aligning structural telemetry for @${title.name}...`;
+
+                if (spinnerOverlay) {
+                    spinnerOverlay.classList.remove('hidden');
+                    setTimeout(() => {
+                        spinnerOverlay.classList.remove('opacity-0');
+                        spinnerOverlay.classList.add('opacity-100');
+                    }, 10);
+                }
+
+                let soundCycleCount = 0;
+                const shopTitlesPoolOfRarity = TITLE_POOL.filter(t => t.rarity === title.rarity);
+                let arpeggioInterval = setInterval(() => {
+                    const randomItem = shopTitlesPoolOfRarity[Math.floor(Math.random() * shopTitlesPoolOfRarity.length)];
+                    if (spinnerWheelContainer) spinnerWheelContainer.innerHTML = `<div class="${config.textGlow}">${randomItem.name}</div>`;
+                    playClickSFX(false);
+                    soundCycleCount++;
+                    if (soundCycleCount > 15) {
+                        clearInterval(arpeggioInterval);
+                        if (spinnerWheelContainer) spinnerWheelContainer.innerHTML = `<div class="${config.textGlow} scale-110 transition-transform duration-500">${title.name}</div>`;
+                        playUnlockSFX();
+
+                        setTimeout(() => {
+                            if (spinnerOverlay) {
+                                spinnerOverlay.classList.remove('opacity-100');
+                                spinnerOverlay.classList.add('opacity-0');
+                                setTimeout(() => spinnerOverlay.classList.add('hidden'), 300);
+                            }
+
+                            unlockedTitles.push(title.id);
+                            localStorage.setItem('void_unlocked_titles', JSON.stringify(unlockedTitles));
+                            
+                            activeTitleId = title.id;
+                            localStorage.setItem('void_active_title', activeTitleId);
+
+                            updateQuest('titles', 1);
+
+                            renderShop();
+                            renderInventory();
+                            showToast("Title Unlocked! 🏅", `You have equipped the title: @${title.name}`);
+                        }, 1800);
+                    }
+                }, 100);
+            }
+
+            function renderInventory() {
+                if (!titleInventoryDeck || !unlockedCountText) return;
+                titleInventoryDeck.innerHTML = '';
+                unlockedCountText.textContent = `${unlockedTitles.length}/${TITLE_POOL.length}`;
+
+                if (unlockedTitles.length === 0) {
+                    titleInventoryDeck.innerHTML = `<p class="text-[10px] text-gray-500 italic text-center py-4">Collect titles in the shop to show off here.</p>`;
+                    if(equippedTitleBadge) equippedTitleBadge.classList.add('hidden');
+                    applyEquippedTitleTheme('COMMON');
+                    return;
+                }
+
+                unlockedTitles.forEach((id) => {
+                    const item = TITLE_POOL.find(t => t.id === id);
+                    if (!item) return;
+
+                    const config = TITLE_RARITIES[item.rarity];
+                    const isActive = activeTitleId === id;
+                    const pill = document.createElement('button');
+                    
+                    pill.className = `w-full p-2.5 rounded-xl text-left text-xs font-display font-bold border transition duration-200 flex items-center justify-between ${
+                        isActive ? `border-${config.color} bg-${config.color}/10 text-white` : 'border-white/5 bg-void-deep/40 text-gray-400 hover:border-white/20'
+                    }`;
+
+                    pill.innerHTML = `
+                        <span class="${config.textGlow}">@${item.name}</span>
+                        <span class="text-[8px] uppercase opacity-75">${isActive ? 'Active' : 'Equip'}</span>
+                    `;
+
+                    pill.addEventListener('click', () => {
+                        activeTitleId = id;
+                        localStorage.setItem('void_active_title', activeTitleId);
+                        renderInventory();
+                        showToast("Title Equipped! 🏅", `Display updated to: @${item.name}`);
+                    });
+
+                    titleInventoryDeck.appendChild(pill);
+                });
+
+                const currentActive = TITLE_POOL.find(t => t.id === activeTitleId);
+                if (currentActive && equippedTitleBadge) {
+                    const config = TITLE_RARITIES[currentActive.rarity];
+                    equippedTitleBadge.className = `flex items-center px-3 py-1.5 rounded-lg border border-${config.color}/30 bg-${config.color}/10 text-[10px] font-display font-black tracking-wide ${config.textGlow}`;
+                    equippedTitleBadge.textContent = `@${currentActive.name}`;
+                    equippedTitleBadge.classList.remove('hidden');
+                    
+                    applyEquippedTitleTheme(currentActive.rarity);
+                } else {
+                    if(equippedTitleBadge) equippedTitleBadge.classList.add('hidden');
+                    applyEquippedTitleTheme('COMMON');
+                }
+            }
+
+            function checkRerollTimer() {
+                const now = Date.now();
+                const cooldownDuration = 30 * 60 * 1000; // 30 minutes
+                const elapsed = now - lastRerollTime;
+                const remaining = cooldownDuration - elapsed;
+
+                if (lastRerollTime > 0 && remaining > 0 && rerollCooldownLabel && rerollShopBtn) {
+                    const minutes = Math.floor(remaining / 60000);
+                    const seconds = Math.floor((remaining % 60000) / 1000);
+                    rerollCooldownLabel.textContent = `[${minutes}m ${seconds}s]`;
+                    rerollShopBtn.disabled = true;
+                    
+                    rerollShopBtn.classList.remove('bg-void-indigo', 'hover:bg-void-purple', 'text-void-cyan');
+                    rerollShopBtn.classList.add('bg-void-deep/60', 'text-gray-500', 'cursor-not-allowed');
+                } else if (rerollCooldownLabel && rerollShopBtn) {
+                    rerollCooldownLabel.textContent = "";
+                    rerollShopBtn.disabled = false;
+                    
+                    rerollShopBtn.classList.remove('bg-void-deep/60', 'text-gray-500', 'cursor-not-allowed');
+                    rerollShopBtn.classList.add('bg-void-indigo', 'hover:bg-void-purple', 'text-void-cyan');
+                }
+            }
+
+            function initiateGameLoading(url) {
+                currentRedirectUrl = url;
+                activeLoadDurationRemaining = 30;
+                
+                if (arcadeLoadingModal) {
+                    arcadeLoadingModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden'; 
+                }
+                
+                updateLoadingUI();
+                
+                if (activeLoadingTimer) clearInterval(activeLoadingTimer);
+                activeLoadingTimer = setInterval(() => {
+                    activeLoadDurationRemaining--;
+                    
+                    if (activeLoadDurationRemaining % 4 === 0) {
+                        if (loadingTerminalLog1) loadingTerminalLog1.textContent = `> ${terminalLogQuotes[Math.floor(Math.random() * terminalLogQuotes.length)]}`;
+                        if (loadingTerminalLog2) loadingTerminalLog2.textContent = `> Latency variance bypass at: ${(Math.random() * 5).toFixed(2)}ms`;
+                    }
+
+                    if (activeLoadDurationRemaining <= 0) {
+                        completeLoadingRedirect();
+                    } else {
+                        updateLoadingUI();
+                    }
+                }, 1000);
+
+                showToast("Loading Sequence Online ⚙️", "Initializing secure connection buffers. Complete loading before launching.");
+            }
+
+            function updateLoadingUI() {
+                if (loadingTimeText) loadingTimeText.textContent = `${activeLoadDurationRemaining}s`;
+                const radius = 45;
+                const circumference = 2 * Math.PI * radius;
+                const offset = circumference - (activeLoadDurationRemaining / 30) * circumference;
+                if (loadingCircleBar) {
+                    loadingCircleBar.style.strokeDasharray = circumference;
+                    loadingCircleBar.style.strokeDashoffset = offset;
+                }
+            }
+
+            function completeLoadingRedirect() {
+                clearInterval(activeLoadingTimer);
+                activeLoadingTimer = null;
+                
+                if (loadingTimeText) loadingTimeText.textContent = "OK";
+                if (loadingCircleBar) {
+                    loadingCircleBar.style.strokeDashoffset = 0;
+                    loadingCircleBar.style.stroke = "#00ff66"; 
+                }
+
+                if (loadingTerminalLog1) {
+                    loadingTerminalLog1.textContent = "> COMPILATION COMPLETE.";
+                    loadingTerminalLog1.classList.remove('text-gray-500');
+                    loadingTerminalLog1.classList.add('text-void-green');
+                }
+                if (loadingTerminalLog2) {
+                    loadingTerminalLog2.textContent = "> GATEWAY OPEN. AWAITING PILOT.";
+                    loadingTerminalLog2.classList.remove('text-gray-500');
+                    loadingTerminalLog2.classList.add('text-white');
+                }
+                
+                if (loadingActionContainer) loadingActionContainer.classList.add('hidden');
+                if (launchReadyContainer) launchReadyContainer.classList.remove('hidden');
+                
+                playFinalBurstSFX();
+                showToast("Connection Stabilized! ✔", "Gateway open. Click ENTER PORTAL to launch.");
+            }
+
+            function generateMathQuestion() {
+                const types = ['add', 'sub', 'mul'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                let num1, num2, questionText;
+
+                if (type === 'add') {
+                    num1 = Math.floor(Math.random() * 80) + 10;
+                    num2 = Math.floor(Math.random() * 80) + 10;
+                    currentMathAnswer = num1 + num2;
+                    questionText = `${num1} + ${num2} = ?`;
+                } else if (type === 'sub') {
+                    num1 = Math.floor(Math.random() * 80) + 20;
+                    num2 = Math.floor(Math.random() * (num1 - 5)) + 5; 
+                    currentMathAnswer = num1 - num2;
+                    questionText = `${num1} - ${num2} = ?`;
+                } else {
+                    num1 = Math.floor(Math.random() * 12) + 2;
+                    num2 = Math.floor(Math.random() * 12) + 2;
+                    currentMathAnswer = num1 * num2;
+                    questionText = `${num1} × ${num2} = ?`;
+                }
+
+                if (mathQuestionText) mathQuestionText.textContent = questionText;
+                if (mathAnswerInput) mathAnswerInput.value = '';
+            }
+
+            function checkMathAnswer() {
+                if (!mathAnswerInput) return;
+                const playerAnswer = parseInt(mathAnswerInput.value);
+                
+                if (isNaN(playerAnswer)) {
+                    showToast("Matrix Error", "Please provide a valid numeric value.", false);
+                    return;
+                }
+
+                if (playerAnswer === currentMathAnswer) {
+                    const earned = 10 + mathStreak;
+                    orbies += earned;
+                    totalOrbyPoints += earned;
+                    updateOrbiesDisplay();
+
+                    mathStreak++;
+                    if (mathStreakText) mathStreakText.textContent = `x${mathStreak}`;
+                    if (mathFeedbackText) {
+                        mathFeedbackText.textContent = `Correct! +${earned} Orbies!`;
+                        mathFeedbackText.className = "text-xs font-semibold text-void-green h-4";
+                    }
+
+                    playClickSFX(false);
+                    updateQuest('orbies', earned);
+                    addXP(5); // Correct math answer XP reward!
+
+                    if (mathStreak === 20) generateSecretCode();
+                } else {
+                    mathStreak = 0;
+                    if (mathStreakText) mathStreakText.textContent = `x${mathStreak}`;
+                    if (mathFeedbackText) {
+                        mathFeedbackText.textContent = `Incorrect! Correct answer was ${currentMathAnswer}. Streak Reset.`;
+                        mathFeedbackText.className = "text-xs font-semibold text-void-magenta h-4";
+                    }
+                    playClickSFX(true);
+                }
+                setTimeout(generateMathQuestion, 1500);
+            }
+
+            function generateSecretCode() {
+                const randCode = "VOID-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+                const roll = Math.random();
+                let rewardType = 'orbies';
+                let rewardValue = 0;
+
+                if (roll < 0.70) {
+                    rewardType = 'orbies';
+                    rewardValue = Math.floor(Math.random() * 250) + 150; 
+                } else if (roll < 0.90) {
+                    const unowned = TITLE_POOL.filter(t => !unlockedTitles.includes(t.id));
+                    if (unowned.length > 0) {
+                        rewardType = 'title';
+                        const chosen = unowned[Math.floor(Math.random() * unowned.length)];
+                        rewardValue = chosen.id;
+                    } else {
+                        rewardType = 'orbies';
+                        rewardValue = 500; 
+                    }
+                } else {
+                    if (!unlockedOG || !unlockedEA) {
+                        rewardType = 'gamepass';
+                        rewardValue = !unlockedOG ? 'OG' : 'EA';
+                    } else {
+                        rewardType = 'orbies';
+                        rewardValue = 750; 
+                    }
+                }
+
+                activeCodes[randCode] = { type: rewardType, value: rewardValue };
+                localStorage.setItem('void_active_codes', JSON.stringify(activeCodes));
+
+                if (generatedCodeDisplay) {
+                    generatedCodeDisplay.innerHTML = `
+                        <div class="mt-4 p-3 bg-void-gold/20 border border-void-gold/50 rounded-2xl text-center animate-bounce">
+                            <p class="text-xs text-void-gold font-bold">🎉 MATRIX MAXIMUM OVERLOAD! SECRET CODE CREATED:</p>
+                            <p class="text-lg font-display font-black tracking-widest text-white select-all">code: ${randCode}</p>
+                            <p class="text-[10px] text-gray-400 mt-1">Copy and redeem this code in the Codes Terminal below!</p>
+                        </div>
+                    `;
+                }
+                playUnlockSFX();
+            }
+
+            function redeemSecretCode() {
+                if (!codeSubmitInput) return;
+                const codeStr = codeSubmitInput.value.trim().toUpperCase();
+                
+                if (!codeStr) {
+                    showToast("Terminal Warning", "Please enter a code to decrypt.", false);
+                    return;
+                }
+                if (!activeCodes[codeStr]) {
+                    showToast("Invalid Code Key", "Code is expired, invalid, or already redeemed.", false);
+                    return;
+                }
+
+                const reward = activeCodes[codeStr];
+                delete activeCodes[codeStr]; 
+                localStorage.setItem('void_active_codes', JSON.stringify(activeCodes));
+
+                if (reward.type === 'orbies') {
+                    orbies += reward.value;
+                    totalOrbyPoints += reward.value;
+                    updateOrbiesDisplay();
+                    showToast("Decryption Success! 🎟️", `You received +${reward.value} Orbies!`);
+                    playClickSFX(true);
+                } else if (reward.type === 'title') {
+                    const titleObj = TITLE_POOL.find(t => t.id === reward.value);
+                    unlockedTitles.push(reward.value);
+                    localStorage.setItem('void_unlocked_titles', JSON.stringify(unlockedTitles));
+                    activeTitleId = reward.value;
+                    localStorage.setItem('void_active_title', activeTitleId);
+                    
+                    renderShop();
+                    renderInventory();
+                    showToast("Decryption Success! 🏅", `Unlocked and Equipped Title: @${titleObj ? titleObj.name : reward.value}`);
+                    playUnlockSFX();
+                } else if (reward.type === 'gamepass') {
+                    if (reward.value === 'OG') {
+                        unlockedOG = true;
+                        localStorage.setItem('void_gamepass_og', 'true');
+                        checkGamepassLocks();
+                        triggerUnlockCutscene("O.G. Status", "void-cyan", () => {
+                            showToast("Free Gamepass Redeemed! 🚀", "Void Jump O.G. Gamepass has been unlocked completely for free!");
+                        });
+                    } else {
                         unlockedEA = true;
                         localStorage.setItem('void_gamepass_ea', 'true');
                         checkGamepassLocks();
-                        showToast("Early Access Unlocked! ✨", "Cyber Slime and Math Arena are ready!");
-                        playUnlockSFX();
-                    });
+                        triggerUnlockCutscene("Early Access", "void-magenta", () => {
+                            showToast("Free Gamepass Redeemed! ✨", "Early Access modules have been unlocked completely for free!");
+                        });
+                    }
+                }
+                codeSubmitInput.value = '';
+            }
+
+            function masterSynthToggle() {
+                const audioIcon = document.getElementById('audioIcon');
+                if (!soundOn) {
+                    if (!audioCtx) startSynth();
+                    else if (audioCtx.state === 'suspended') audioCtx.resume();
+                    soundOn = true;
+                    if (audioIcon) {
+                        audioIcon.className = 'fa-solid fa-volume-high text-void-cyan';
+                    }
+                    if (synthToggle) {
+                        synthToggle.classList.add('border-void-cyan/50');
+                    }
+                    showToast("Synthesizer On", "Audio waves routing directly to output device.");
                 } else {
-                    showToast("Insufficient Orbies!", "Need " + (150 - orbies) + " more Orbies. Keep an eye out for golden cosmic background orbs!");
+                    if (audioCtx) audioCtx.suspend();
+                    soundOn = false;
+                    if (audioIcon) {
+                        audioIcon.className = 'fa-solid fa-volume-xmark text-gray-400';
+                    }
+                    if (synthToggle) {
+                        synthToggle.classList.remove('border-void-cyan/50');
+                    }
+                    showToast("Synthesizer Offline", "All routing pathways terminated.");
                 }
-            });
-        });
-
-        document.querySelectorAll('.play-btn').forEach(button => {
-            button.addEventListener('click', (e) => {
-                const targetUrl = button.getAttribute('data-url');
-                initiateGameLoading(targetUrl);
-            });
-        });
-
-        // The secure final Launch button that prevents popup blockers!
-        finalLaunchBtn.addEventListener('click', () => {
-            arcadeLoadingModal.classList.add('hidden');
-            document.body.style.overflow = 'auto'; 
-            window.open(currentRedirectUrl, '_blank', 'noopener,noreferrer');
-            
-            // Reset UI for next time
-            loadingActionContainer.classList.remove('hidden');
-            launchReadyContainer.classList.add('hidden');
-            loadingCircleBar.style.stroke = "#00f3ff";
-            loadingTerminalLog1.classList.replace('text-void-green', 'text-gray-500');
-            loadingTerminalLog2.classList.replace('text-white', 'text-gray-500');
-        });
-
-        unequipTitleBtn.addEventListener('click', () => {
-            activeTitleId = '';
-            localStorage.setItem('void_active_title', '');
-            renderInventory();
-            showToast("Title Removed", "No custom credentials equipped.");
-        });
-
-        rerollShopBtn.addEventListener('click', () => {
-            const now = Date.now();
-            const cooldownDuration = 30 * 60 * 1000;
-            
-            if (now - lastRerollTime < cooldownDuration && lastRerollTime > 0) {
-                showToast("Reroll Cooling Down", "Please wait for the timer to finish.", false);
-                return;
             }
 
-            lastRerollTime = now;
-            localStorage.setItem('void_last_reroll_time', lastRerollTime.toString());
-            triggerShopGeneration(true);
-            showToast("Catalog Rerolled 🔄", "The title list was manually rerolled!");
-            checkRerollTimer(); // Force UI update
-        });
 
-        skipLoadingBtn.addEventListener('click', () => {
-            if (activeLoadDurationRemaining <= 0) return; // Block clicks when done
-            if (orbies >= 50) {
-                orbies -= 50;
-                updateOrbiesDisplay();
-                activeLoadDurationRemaining = Math.max(0, activeLoadDurationRemaining - 10);
-                updateLoadingUI();
-                showToast("Orb Boost Applied! ⚡", "Load speed accelerated. Latency decreased by 10 seconds.");
-                playClickSFX(true);
-                if (activeLoadDurationRemaining <= 0) completeLoadingRedirect();
-            } else {
-                showToast("Boost Blocked!", "You need 50 Orbies to boost load speed. Collect background anomalies!");
-            }
-        });
-
-        specialOrbTrigger.addEventListener('click', () => {
-            spawnOrb(100, true);
-            showToast("Master Anomaly Detected!", "A supercharged +100 Orbies anomaly is drifting somewhere in the background portal!");
-        });
-
-        suggestionForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = senderNameInput.value.trim();
-            const text = suggestionContentInput.value.trim();
-            const curatorEmail = "wongh128@beaconhill.edu.hk";
-            if (name && text) {
-                const subject = `Void Portal Suggestion from @${name}`;
-                const body = `Hi Curator,\n\nHere is a new suggestion submitted for Void Portal:\n\n"${text}"\n\nBest regards,\n${name}`;
-                const mailtoUrl = `mailto:${curatorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-                try {
-                    const dispatchLink = document.createElement('a');
-                    dispatchLink.href = mailtoUrl;
-                    dispatchLink.target = '_blank';
-                    document.body.appendChild(dispatchLink);
-                    dispatchLink.click();
-                    document.body.removeChild(dispatchLink);
-                    showToast("Opening Mail Client ✉️", "Opened your mail client to send to wongh128@beaconhill.edu.hk.");
-                } catch (err) {
-                    console.warn("Direct dispatch blocked, triggering fallback template.");
+            // =========================================================================
+            // 6. CANVAS PARTICLE SYSTEM CLASS
+            // =========================================================================
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * window.innerWidth;
+                    this.y = Math.random() * document.documentElement.scrollHeight;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.speedX = (Math.random() - 0.5) * 0.4;
+                    this.speedY = (Math.random() - 0.5) * 0.4;
+                    this.opacity = Math.random() * 0.5 + 0.2;
+                    this.resetColorByTheme();
                 }
-                fallbackCopyText.value = `To: ${curatorEmail}\nSubject: ${subject}\n\n${body}`;
-                manualFallbackBox.classList.remove('hidden');
-                manualFallbackBox.scrollIntoView({ behavior: 'smooth' });
+
+                resetColorByTheme() {
+                    switch(currentThemeRarity) {
+                        case 'COMMON': this.color = Math.random() > 0.5 ? '#718096' : '#4a5568'; break;
+                        case 'UNCOMMON': this.color = Math.random() > 0.5 ? '#48bb78' : '#38a169'; break;
+                        case 'RARE': this.color = Math.random() > 0.5 ? '#4299e1' : '#3182ce'; break;
+                        case 'SUPER_RARE': this.color = Math.random() > 0.5 ? '#00f3ff' : '#00b4d8'; break;
+                        case 'EPIC': this.color = Math.random() > 0.5 ? '#9f7aea' : '#805ad5'; break;
+                        case 'MYTHIC': this.color = Math.random() > 0.5 ? '#d9117f' : '#b80f6c'; break;
+                        case 'LEGENDARY': this.color = Math.random() > 0.5 ? '#ff6600' : '#dd5500'; break;
+                        case 'OG': this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f'; break;
+                        case 'DIVINE': this.color = Math.random() > 0.5 ? '#ffb700' : '#dd9900'; break;
+                        case '6W':
+                            const colors = ['#ff0055', '#00f3ff', '#00ff66', '#ffb700', '#9f7aea'];
+                            this.color = colors[Math.floor(Math.random() * colors.length)];
+                            break;
+                        case 'DESIGNER':
+                            const desColors = ['#ffffff', '#00f3ff', '#d9117f'];
+                            this.color = desColors[Math.floor(Math.random() * desColors.length)];
+                            break;
+                        default:
+                            this.color = Math.random() > 0.5 ? '#00f3ff' : '#d9117f';
+                    }
+                }
+
+                draw() {
+                    if (!ctx) return;
+                    ctx.save();
+                    ctx.globalAlpha = this.opacity;
+                    ctx.fillStyle = this.color;
+                    if (currentThemeRarity === 'DIVINE' || currentThemeRarity === '6W' || currentThemeRarity === 'DESIGNER') {
+                        ctx.shadowBlur = 5;
+                        ctx.shadowColor = this.color;
+                    }
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                update() {
+                    if (!canvas) return;
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (mouse.x && mouse.y) {
+                        let dx = mouse.x - this.x;
+                        let dy = mouse.y - this.y;
+                        let distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < mouse.radius) {
+                            let force = (mouse.radius - distance) / mouse.radius;
+                            this.x -= dx * force * 0.02;
+                            this.y -= dy * force * 0.02;
+                        }
+                    }
+
+                    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+                }
             }
-        });
 
-        copyFallbackBtn.addEventListener('click', () => {
-            fallbackCopyText.select();
-            document.execCommand('copy');
-            showToast("Copied to Clipboard 📋", "You can now paste the text into your favorite mail service!");
-        });
-
-        synthToggle.addEventListener('click', () => {
-            if (!soundOn) {
-                if (!audioCtx) startSynth();
-                else if (audioCtx.state === 'suspended') audioCtx.resume();
-                soundOn = true;
-                audioIcon.className = 'fa-solid fa-volume-high text-void-cyan';
-                synthToggle.classList.add('border-void-cyan/50');
-            } else {
-                if (audioCtx) audioCtx.suspend();
-                soundOn = false;
-                audioIcon.className = 'fa-solid fa-volume-xmark';
-                synthToggle.classList.remove('border-void-cyan/50');
+            function initParticles() {
+                particles = [];
+                if (!canvas) return;
+                const numParticles = Math.min((canvas.width * canvas.height) / 10000, 200);
+                for (let i = 0; i < numParticles; i++) {
+                    particles.push(new Particle());
+                }
             }
-        });
 
-        window.addEventListener('resize', () => {
+            function resizeCanvas() {
+                if (canvas) {
+                    canvas.width = window.innerWidth;
+                    canvas.height = document.documentElement.scrollHeight;
+                }
+            }
+
+            function animate() {
+                if (!canvas || !ctx) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                requestAnimationFrame(animate);
+            }
+
+            // =========================================================================
+            // 7. EVENT LISTENERS
+            // =========================================================================
+            
+            if (unlockOGBtn) {
+                unlockOGBtn.addEventListener('click', () => {
+                    if (orbies >= 150) { 
+                        orbies -= 150;
+                        updateOrbiesDisplay();
+                        triggerUnlockCutscene("O.G. Status", "void-cyan", () => {
+                            unlockedOG = true;
+                            localStorage.setItem('void_gamepass_og', 'true');
+                            checkGamepassLocks();
+                            showToast("O.G. Status Unlocked! 🚀", "Void Jump portal is permanently accessible now.");
+                            playUnlockSFX();
+                        });
+                    } else {
+                        showToast("Insufficient Orbies!", "Need " + (150 - orbies) + " more Orbies. Catch floating gold anomalies in the background!");
+                    }
+                });
+            }
+
+            if (unlockEABtns) {
+                unlockEABtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (orbies >= 150) { 
+                            orbies -= 150;
+                            updateOrbiesDisplay();
+                            triggerUnlockCutscene("Early Access", "void-magenta", () => {
+                                unlockedEA = true;
+                                localStorage.setItem('void_gamepass_ea', 'true');
+                                checkGamepassLocks();
+                                showToast("Early Access Unlocked! ✨", "Cyber Slime and Math Arena are ready!");
+                                playUnlockSFX();
+                            });
+                        } else {
+                            showToast("Insufficient Orbies!", "Need " + (150 - orbies) + " more Orbies. Keep an eye out for golden cosmic background orbs!");
+                        }
+                    });
+                });
+            }
+
+            document.querySelectorAll('.play-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const targetUrl = button.getAttribute('data-url');
+                    initiateGameLoading(targetUrl);
+                });
+            });
+
+            if (finalLaunchBtn) {
+                finalLaunchBtn.addEventListener('click', () => {
+                    if (arcadeLoadingModal) arcadeLoadingModal.classList.add('hidden');
+                    document.body.style.overflow = 'auto'; 
+                    window.open(currentRedirectUrl, '_blank', 'noopener,noreferrer');
+                    
+                    updateQuest('games', 1);
+                    
+                    if (loadingActionContainer) loadingActionContainer.classList.remove('hidden');
+                    if (launchReadyContainer) launchReadyContainer.classList.add('hidden');
+                    if (loadingCircleBar) loadingCircleBar.style.stroke = "#00f3ff";
+                    
+                    if (loadingTerminalLog1) {
+                        loadingTerminalLog1.classList.remove('text-void-green');
+                        loadingTerminalLog1.classList.add('text-gray-500');
+                    }
+                    if (loadingTerminalLog2) {
+                        loadingTerminalLog2.classList.remove('text-white');
+                        loadingTerminalLog2.classList.add('text-gray-500');
+                    }
+                });
+            }
+
+            if (unequipTitleBtn) {
+                unequipTitleBtn.addEventListener('click', () => {
+                    activeTitleId = '';
+                    localStorage.setItem('void_active_title', '');
+                    renderInventory();
+                    showToast("Title Removed", "No custom credentials equipped.");
+                });
+            }
+
+            if (rerollShopBtn) {
+                rerollShopBtn.addEventListener('click', () => {
+                    const now = Date.now();
+                    const cooldownDuration = 30 * 60 * 1000;
+                    
+                    if (now - lastRerollTime < cooldownDuration && lastRerollTime > 0) {
+                        showToast("Reroll Cooling Down", "Please wait for the timer to finish.", false);
+                        return;
+                    }
+
+                    lastRerollTime = now;
+                    localStorage.setItem('void_last_reroll_time', lastRerollTime.toString());
+                    triggerShopGeneration(true);
+                    showToast("Catalog Rerolled 🔄", "The title list was manually rerolled!");
+                    checkRerollTimer();
+                });
+            }
+
+            if (skipLoadingBtn) {
+                skipLoadingBtn.addEventListener('click', () => {
+                    if (activeLoadDurationRemaining <= 0) return; 
+                    if (orbies >= 50) {
+                        orbies -= 50;
+                        updateOrbiesDisplay();
+                        activeLoadDurationRemaining = Math.max(0, activeLoadDurationRemaining - 10);
+                        updateLoadingUI();
+                        showToast("Orb Boost Applied! ⚡", "Load speed accelerated. Latency decreased by 10 seconds.");
+                        playClickSFX(true);
+                        if (activeLoadDurationRemaining <= 0) completeLoadingRedirect();
+                    } else {
+                        showToast("Boost Blocked!", "You need 50 Orbies to boost load speed. Collect background anomalies!");
+                    }
+                });
+            }
+
+            if (specialOrbTrigger) {
+                specialOrbTrigger.addEventListener('click', () => {
+                    spawnOrb(100, true);
+                    showToast("Master Anomaly Detected!", "A supercharged +100 Orbies anomaly is drifting somewhere in the background portal!");
+                });
+            }
+
+            if (suggestionForm) {
+                suggestionForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = senderNameInput ? senderNameInput.value.trim() : '';
+                    const text = suggestionContentInput ? suggestionContentInput.value.trim() : '';
+                    const curatorEmail = "wongh128@beaconhill.edu.hk";
+                    if (name && text) {
+                        const subject = `Void Portal Suggestion from @${name}`;
+                        const body = `Hi Curator,\n\nHere is a new suggestion submitted for Void Portal:\n\n"${text}"\n\nBest regards,\n${name}`;
+                        const mailtoUrl = `mailto:${curatorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                        try {
+                            const dispatchLink = document.createElement('a');
+                            dispatchLink.href = mailtoUrl;
+                            dispatchLink.target = '_blank';
+                            document.body.appendChild(dispatchLink);
+                            dispatchLink.click();
+                            document.body.removeChild(dispatchLink);
+                            showToast("Opening Mail Client ✉️", "Opened your mail client to send to wongh128@beaconhill.edu.hk.");
+                        } catch (err) {
+                            console.warn("Direct dispatch blocked, triggering fallback template.");
+                        }
+                        if (fallbackCopyText) fallbackCopyText.value = `To: ${curatorEmail}\nSubject: ${subject}\n\n${body}`;
+                        if (manualFallbackBox) {
+                            manualFallbackBox.classList.remove('hidden');
+                            manualFallbackBox.scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                });
+            }
+
+            if (copyFallbackBtn) {
+                copyFallbackBtn.addEventListener('click', () => {
+                    if (fallbackCopyText) fallbackCopyText.select();
+                    document.execCommand('copy');
+                    showToast("Copied to Clipboard 📋", "You can now paste the text into your favorite mail service!");
+                });
+            }
+
+            // Math Station Events
+            if (mathSubmitBtn) {
+                mathSubmitBtn.addEventListener('click', checkMathAnswer);
+            }
+            if (mathAnswerInput) {
+                mathAnswerInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        checkMathAnswer();
+                    }
+                });
+            }
+
+            // Codes Terminal Events
+            if (codeSubmitBtn) {
+                codeSubmitBtn.addEventListener('click', redeemSecretCode);
+            }
+            if (codeSubmitInput) {
+                codeSubmitInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        redeemSecretCode();
+                    }
+                });
+            }
+
+            // Synth Controls
+            if (synthCutoff) {
+                synthCutoff.addEventListener('input', () => {
+                    if (soundOn && audioCtx) {
+                        try { filterNode.frequency.exponentialRampToValueAtTime(parseFloat(synthCutoff.value), audioCtx.currentTime + 0.1); } catch(e) {}
+                    }
+                });
+            }
+            if (synthDetune) {
+                synthDetune.addEventListener('change', () => {
+                    if (soundOn) showToast("Synth Parameter Patched", `Drone Detune set to: ${synthDetune.value} cents`);
+                });
+            }
+            if (synthLfo) {
+                synthLfo.addEventListener('change', () => {
+                    if (soundOn) showToast("LFO Sweeper Patched", `LFO frequency set to: ${(synthLfo.value / 100).toFixed(2)} Hz`);
+                });
+            }
+            if (synthWaveform) {
+                synthWaveform.addEventListener('change', () => {
+                    if (soundOn) {
+                        showToast("Waveform Swapped", `Main oscillator form set to: ${synthWaveform.value}`);
+                        playClickSFX(false);
+                    }
+                });
+            }
+
+            if (synthToggle) synthToggle.addEventListener('click', masterSynthToggle);
+            if (patchOnboardSynthToggle) patchOnboardSynthToggle.addEventListener('click', masterSynthToggle);
+
+            if (crtToggle) {
+                crtToggle.addEventListener('click', () => {
+                    const body = document.body;
+                    if (body.classList.contains('crt-filter')) {
+                        body.classList.remove('crt-filter');
+                        if (crtIcon) crtIcon.className = 'fa-solid fa-desktop text-gray-400';
+                        localStorage.setItem('void_crt_cabinet_mode', 'false');
+                        showToast("CRT Mode Disabled", "Standard flat screen activated.");
+                    } else {
+                        body.classList.add('crt-filter');
+                        if (crtIcon) crtIcon.className = 'fa-solid fa-desktop text-void-cyan';
+                        localStorage.setItem('void_crt_cabinet_mode', 'true');
+                        showToast("CRT Mode Active 📺", "Retro scanlines and distortion layers initialized.");
+                        playClickSFX(true);
+                    }
+                });
+            }
+
+            // ADMIN PANEL OVERRIDES
+            if (logoTrigger) {
+                logoTrigger.addEventListener('click', () => {
+                    const pass = prompt("INITIATE OVERRIDE SEQUENCE\nEnter Admin Passcode:");
+                    if (pass === "valgosucks") {
+                        if (adminPanelModal) {
+                            adminPanelModal.classList.remove('hidden');
+                            setTimeout(() => adminPanelModal.classList.remove('opacity-0'), 10);
+                        }
+                        showToast("Access Granted", "Welcome, Creator.");
+                        playUnlockSFX();
+                    } else if (pass !== null) {
+                        showToast("Access Denied", "Incorrect passcode.", false);
+                    }
+                });
+            }
+
+            if (closeAdminBtn) {
+                closeAdminBtn.addEventListener('click', () => {
+                    if (adminPanelModal) {
+                        adminPanelModal.classList.add('opacity-0');
+                        setTimeout(() => adminPanelModal.classList.add('hidden'), 300);
+                    }
+                });
+            }
+
+            if (adminAddOrbies) {
+                adminAddOrbies.addEventListener('click', () => {
+                    orbies += 10000;
+                    totalOrbyPoints += 10000;
+                    updateOrbiesDisplay();
+                    showToast("Admin Override", "+10,000 Orbies injected.");
+                    playClickSFX(true);
+                });
+            }
+
+            if (adminUnlockPasses) {
+                adminUnlockPasses.addEventListener('click', () => {
+                    unlockedOG = true;
+                    unlockedEA = true;
+                    localStorage.setItem('void_gamepass_og', 'true');
+                    localStorage.setItem('void_gamepass_ea', 'true');
+                    checkGamepassLocks();
+                    showToast("Admin Override", "All Gamepasses unlocked.");
+                    playUnlockSFX();
+                });
+            }
+
+            if (adminUnlockTitles) {
+                adminUnlockTitles.addEventListener('click', () => {
+                    unlockedTitles = TITLE_POOL.map(t => t.id);
+                    localStorage.setItem('void_unlocked_titles', JSON.stringify(unlockedTitles));
+                    renderInventory();
+                    renderShop();
+                    showToast("Admin Override", "All Titles unlocked. Check your bag!");
+                    playUnlockSFX();
+                });
+            }
+
+            if (adminReset) {
+                adminReset.addEventListener('click', () => {
+                    if (confirm("Are you sure you want to wipe ALL save data? This cannot be undone.")) {
+                        localStorage.clear();
+                        location.reload();
+                    }
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                initParticles();
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.pageY;
+            });
+
+            window.addEventListener('mouseleave', () => {
+                mouse.x = null;
+                mouse.y = null;
+            });
+
+            // =========================================================================
+            // 8. INITIALIZATION & INTERVAL CONTROLS
+            // =========================================================================
+            
+            // Execute background systems
             resizeCanvas();
             initParticles();
-        });
+            animate();
+            
+            // Restore styling
+            if (isCrtCabinetMode) {
+                document.body.classList.add('crt-filter');
+                if (crtIcon) crtIcon.className = 'fa-solid fa-desktop text-void-cyan';
+            }
 
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.pageY;
-        });
+            // Populate Data Views
+            updateOrbiesDisplay(); 
+            checkDailyQuests(); 
+            triggerShopGeneration();
+            renderInventory();
+            renderQuests();
+            checkRerollTimer(); 
+            renderLevelUI();
+            generateMathQuestion(); 
+            checkGamepassLocks();
 
-        window.addEventListener('mouseleave', () => {
-            mouse.x = null;
-            mouse.y = null;
-        });
-
-        // =========================================================================
-        // 8. INITIALIZATION & INTERVAL CONTROLS
-        // =========================================================================
-        
-        // Execute background systems
-        resizeCanvas();
-        initParticles();
-        animate();
-        
-        // Populate Data Views
-        triggerShopGeneration();
-        renderInventory();
-        checkRerollTimer(); // Start UI timer correctly
-
-        // 12s Background Orb Spawner Interval
-        setInterval(() => {
-            if (orbFieldContainer.children.length < 5) {
-                if (totalOrbyPoints >= 250 && Math.random() > 0.7) {
-                    spawnOrb(0, false, true);
-                } else {
-                    spawnOrb(5, false, false);
+            // 12s Background Orb Spawner Interval
+            setInterval(() => {
+                if (orbFieldContainer && orbFieldContainer.children.length < 5) {
+                    if (totalOrbyPoints >= 250 && Math.random() > 0.7) {
+                        spawnOrb(0, false, true);
+                    } else {
+                        spawnOrb(5, false, false);
+                    }
                 }
-            }
-        }, 12000); 
+            }, 12000); 
 
-        // 1s Shop Timer Interval Loop
-        setInterval(() => {
-            const now = Date.now();
-            const oneHour = 60 * 60 * 1000;
-            const elapsed = now - lastShopRefresh;
+            // 1s Passive Income
+            setInterval(() => {
+                if (pilotLvl >= 5) {
+                    const income = Math.floor(pilotLvl / 5);
+                    orbies += income;
+                    updateOrbiesDisplay();
+                    spawnClickText(window.innerWidth / 2, window.innerHeight / 2, `+${income} Passive`);
+                }
+            }, 1000);
 
-            if (elapsed >= oneHour) {
-                triggerShopGeneration(true);
-            } else {
-                const remaining = oneHour - elapsed;
-                const mins = Math.floor(remaining / 60000);
-                const secs = Math.floor((remaining % 60000) / 1000);
-                shopRefreshTimerEl.textContent = `${mins}m ${secs}s`;
-            }
-            checkRerollTimer();
-        }, 1000);
+            // 1s Shop Timer Interval Loop
+            setInterval(() => {
+                const now = Date.now();
+                const oneHour = 60 * 60 * 1000;
+                const elapsed = now - lastShopRefresh;
 
-        // Spawn initial freebies
-        setTimeout(() => {
-            spawnOrb(5);
-            spawnOrb(5);
-        }, 3000);
+                if (elapsed >= oneHour) {
+                    triggerShopGeneration(true);
+                } else {
+                    const remaining = oneHour - elapsed;
+                    const mins = Math.floor(remaining / 60000);
+                    const secs = Math.floor((remaining % 60000) / 1000);
+                    if (shopRefreshTimerEl) shopRefreshTimerEl.textContent = `${mins}m ${secs}s`;
+                }
+                checkRerollTimer();
+                
+                // Check daily quest status resets periodically seamlessly
+                if (new Date().getSeconds() === 0) {
+                    checkDailyQuests();
+                }
+            }, 1000);
 
+            // Spawn initial freebies
+            setTimeout(() => {
+                spawnOrb(5);
+                spawnOrb(5);
+            }, 3000);
+
+        }); // END OF DOM CONTENT LOADED CLOSURE
     </script>
 </body>
 </html>
