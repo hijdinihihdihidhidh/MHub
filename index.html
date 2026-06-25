@@ -527,39 +527,6 @@
             </div>
         </section>
 
-        <!-- Suggest Box -->
-        <section id="suggest-box" class="w-full max-w-2xl bg-void-deep/50 border border-white/10 rounded-3xl p-8 backdrop-blur-md text-center shadow-lg relative overflow-hidden">
-            <div class="absolute -right-20 -bottom-20 w-48 h-48 bg-void-magenta/5 rounded-full filter blur-xl"></div>
-            <h3 class="font-display font-extrabold text-xl text-void-cyan mb-2">
-                <i class="fa-solid fa-paper-plane mr-2 text-void-cyan"></i> SUGGESTION PORTAL
-            </h3>
-            <p class="text-xs text-gray-400 mb-6 leading-relaxed">
-                Have a great game idea or update feedback? Write it below to send it directly to the system curator at <span class="text-void-cyan font-mono">wongh128@beaconhill.edu.hk</span>.
-            </p>
-            <form id="suggestionForm" class="space-y-4 text-left max-w-md mx-auto">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Name</label>
-                    <input id="senderName" type="text" required placeholder="Pilot Callsign" class="w-full bg-void-deep/80 border border-white/10 focus:border-void-cyan rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Your Suggestion / Feedback</label>
-                    <textarea id="suggestionContent" required rows="4" placeholder="Describe your game idea here..." class="w-full bg-void-deep/80 border border-white/10 focus:border-void-magenta rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition resize-none"></textarea>
-                </div>
-                <button type="submit" class="w-full py-3 bg-gradient-to-r from-void-indigo to-void-purple hover:from-void-purple hover:to-void-magenta rounded-xl font-display font-bold text-sm tracking-wider uppercase transition duration-300 flex items-center justify-center gap-2">
-                    Send to Curator <i class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
-                </button>
-            </form>
-
-            <div id="manualFallbackBox" class="mt-6 p-4 bg-void-deep/90 border border-void-magenta/30 rounded-2xl hidden text-left max-w-md mx-auto animate-fade-in">
-                <p class="text-xs text-void-magenta font-bold mb-1"><i class="fa-solid fa-copy mr-1"></i> Didn't open your mail app automatically?</p>
-                <p class="text-[11px] text-gray-400 mb-3">Copy the pre-made text below and email it directly to <strong class="text-void-cyan">wongh128@beaconhill.edu.hk</strong>:</p>
-                <textarea id="fallbackCopyText" readonly class="w-full bg-black/40 border border-white/10 rounded-lg p-2.5 text-xs text-gray-300 focus:outline-none h-24 mb-2 font-sans"></textarea>
-                <button id="copyFallbackBtn" class="py-1.5 px-3 bg-void-cyan/10 hover:bg-void-cyan/20 border border-void-cyan/30 text-void-cyan text-xs font-bold rounded-lg transition-all duration-200">
-                    <i class="fa-solid fa-copy mr-1"></i> Copy Suggestion Text
-                </button>
-            </div>
-        </section>
-
     </main>
 
     <footer class="relative z-10 border-t border-white/5 bg-void-deep/60 backdrop-blur-md py-8 mt-12 w-full">
@@ -794,13 +761,6 @@
             const spinnerWheelContainer = document.getElementById('spinnerWheelContainer');
             const spinnerOverlayTag = document.getElementById('spinnerOverlayTag');
             const spinnerDescription = document.getElementById('spinnerDescription');
-
-            const suggestionForm = document.getElementById('suggestionForm');
-            const senderNameInput = document.getElementById('senderName');
-            const suggestionContentInput = document.getElementById('suggestionContent');
-            const manualFallbackBox = document.getElementById('manualFallbackBox');
-            const fallbackCopyText = document.getElementById('fallbackCopyText');
-            const copyFallbackBtn = document.getElementById('copyFallbackBtn');
 
             const synthToggle = document.getElementById('synthToggle');
             const audioIcon = document.getElementById('audioIcon');
@@ -2122,44 +2082,6 @@
                 specialOrbTrigger.addEventListener('click', () => {
                     spawnOrb(100, true);
                     showToast("Master Anomaly Detected!", "A supercharged +100 Orbies anomaly is drifting somewhere in the background portal!");
-                });
-            }
-
-            if (suggestionForm) {
-                suggestionForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    const name = senderNameInput ? senderNameInput.value.trim() : '';
-                    const text = suggestionContentInput ? suggestionContentInput.value.trim() : '';
-                    const curatorEmail = "wongh128@beaconhill.edu.hk";
-                    if (name && text) {
-                        const subject = `Void Portal Suggestion from @${name}`;
-                        const body = `Hi Curator,\n\nHere is a new suggestion submitted for Void Portal:\n\n"${text}"\n\nBest regards,\n${name}`;
-                        const mailtoUrl = `mailto:${curatorEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-                        try {
-                            const dispatchLink = document.createElement('a');
-                            dispatchLink.href = mailtoUrl;
-                            dispatchLink.target = '_blank';
-                            document.body.appendChild(dispatchLink);
-                            dispatchLink.click();
-                            document.body.removeChild(dispatchLink);
-                            showToast("Opening Mail Client ✉️", "Opened your mail client to send to wongh128@beaconhill.edu.hk.");
-                        } catch (err) {
-                            console.warn("Direct dispatch blocked, triggering fallback template.");
-                        }
-                        if (fallbackCopyText) fallbackCopyText.value = `To: ${curatorEmail}\nSubject: ${subject}\n\n${body}`;
-                        if (manualFallbackBox) {
-                            manualFallbackBox.classList.remove('hidden');
-                            manualFallbackBox.scrollIntoView({ behavior: 'smooth' });
-                        }
-                    }
-                });
-            }
-
-            if (copyFallbackBtn) {
-                copyFallbackBtn.addEventListener('click', () => {
-                    if (fallbackCopyText) fallbackCopyText.select();
-                    document.execCommand('copy');
-                    showToast("Copied to Clipboard 📋", "You can now paste the text into your favorite mail service!");
                 });
             }
 
